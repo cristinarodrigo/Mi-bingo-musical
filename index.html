@@ -1264,6 +1264,7 @@
           </div>
 
           <div class="audio-filename" id="audio-filename">Canciones/Cancion 1.m4a</div>
+          <div id="sync-status" style="font-size:0.74rem;margin-top:6px;color:var(--muted);"></div>
 
           <div class="alert alert-warn" id="audio-error-alert" role="alert"></div>
         </div>
@@ -1871,12 +1872,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var CONFIG_FILE = "config.json";
       var CONFIG_API = "/api/config";
 
+      function updateSyncStatus(ok, songNum) {
+        var el = $("sync-status");
+        if (!el) return;
+        if (ok) {
+          el.style.color = "var(--green)";
+          el.textContent = songNum !== null && songNum >= 1
+            ? "● config.json actualizado: Canción #" + songNum
+            : "● config.json vacío (sin canción activa)";
+        } else {
+          el.style.color = "var(--gold)";
+          el.textContent = "⚠ No se pudo actualizar config.json (abre la app desde el servidor con /api/config)";
+        }
+      }
+
       function syncConfigSong(songNum) {
+        var normalized = (songNum !== null && songNum >= 1) ? songNum : null;
         if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
+          updateSyncStatus(false, normalized);
           return Promise.resolve(false);
         }
         var payload = {
-          cancionActual: (songNum !== null && songNum >= 1) ? songNum : null
+          cancionActual: normalized
         };
         return fetch(CONFIG_API, {
           method: "POST",
@@ -1884,8 +1901,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           body: JSON.stringify(payload),
           cache: "no-store"
         }).then(function (res) {
+          updateSyncStatus(res.ok, normalized);
           return res.ok;
         }).catch(function () {
+          updateSyncStatus(false, normalized);
           return false;
         });
       }
