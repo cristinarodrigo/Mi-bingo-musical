@@ -1434,6 +1434,14 @@
           </div>
         </div>
 
+        <div class="confirm-bar" id="confirm-no-cartones" style="background:rgba(255,214,10,0.12);border-color:rgba(255,214,10,0.45);">
+          <p style="color:#ffe97a;">Aún no has generado ningún QR de cartón (<strong>0 / 12</strong>). ¿Quieres repartirlos primero antes de sacar la primera canción?</p>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-pink btn-sm" id="btn-no-cartones-qr">Generar QR primero</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-no-cartones-start">Empezar igualmente</button>
+          </div>
+        </div>
+
         <div class="footer-links" style="flex-direction:column;align-items:center;gap:4px;">
           <button type="button" class="link-btn" id="btn-open-settings">
             <span>⚙</span><span>Ajustes</span>
@@ -1950,7 +1958,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          Incrementa esta constante en cada actualización para forzar
          la descarga limpia de HTML, canciones y cartones.
       ========================================================== */
-      var APP_VERSION = "2026.12.24-v2";
+      var APP_VERSION = "2026.12.24-v4";
 
       /* ==========================================================
          CONSTANTES Y ESTADO PERSISTENTE (localStorage, sin BD)
@@ -2766,6 +2774,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           resumeBtn.style.display = "none";
         }
         $("confirm-new-game").classList.remove("open");
+        var ncBar = $("confirm-no-cartones");
+        if (ncBar) ncBar.classList.remove("open");
       }
 
       function startNewGame(forceNewRoom) {
@@ -3427,11 +3437,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          EVENTOS PRINCIPALES
       ========================================================== */
       $("btn-start-game").addEventListener("click", function () {
+        $("confirm-no-cartones").classList.remove("open");
         if (hasActiveGame()) {
           $("confirm-new-game").classList.add("open");
+        } else if (state.lastCarton === 0) {
+          $("confirm-no-cartones").classList.add("open");
         } else {
           startNewGame(false);
         }
+      });
+
+      $("btn-no-cartones-qr").addEventListener("click", function () {
+        $("confirm-no-cartones").classList.remove("open");
+        openQrModal(true);
+      });
+      $("btn-no-cartones-start").addEventListener("click", function () {
+        $("confirm-no-cartones").classList.remove("open");
+        startNewGame(false);
       });
 
       function prepareNewRoomWithoutSong() {
@@ -3451,6 +3473,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-confirm-new-game").addEventListener("click", prepareNewRoomWithoutSong);
       $("btn-cancel-new-game").addEventListener("click", function () {
         $("confirm-new-game").classList.remove("open");
+        var ncBar = $("confirm-no-cartones");
+        if (ncBar) ncBar.classList.remove("open");
       });
 
       $("btn-resume-game").addEventListener("click", function () {
