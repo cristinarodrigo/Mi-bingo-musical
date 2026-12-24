@@ -1427,7 +1427,7 @@
         </div>
 
         <div class="confirm-bar" id="confirm-new-game">
-          <p>Hay una partida en curso. ¿Empezar una nueva y mezclar todas las canciones desde cero?</p>
+          <p>Hay una partida en curso. ¿Crear una nueva sala vacía para repartir los QR primero (sin sacar ninguna canción todavía)?</p>
           <div class="confirm-actions">
             <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-new-game">Sí, empezar de nuevo</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-new-game">Cancelar</button>
@@ -1950,7 +1950,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          Incrementa esta constante en cada actualización para forzar
          la descarga limpia de HTML, canciones y cartones.
       ========================================================== */
-      var APP_VERSION = "2026.12.24-v1";
+      var APP_VERSION = "2026.12.24-v2";
 
       /* ==========================================================
          CONSTANTES Y ESTADO PERSISTENTE (localStorage, sin BD)
@@ -3434,7 +3434,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       });
 
-      $("btn-confirm-new-game").addEventListener("click", function () { startNewGame(true); });
+      function prepareNewRoomWithoutSong() {
+        stopAudio();
+        state.gameId = generateGameId();
+        state.lastCarton = 0;
+        activeQrCarton = null;
+        state.queue = [];
+        state.currentIndex = -1;
+        saveState();
+        syncConfigSong(null);
+        showView("home");
+        renderHomeStats();
+        showToast("Sala #" + state.gameId + " lista · Reparte los QR y pulsa Iniciar Juego");
+      }
+
+      $("btn-confirm-new-game").addEventListener("click", prepareNewRoomWithoutSong);
       $("btn-cancel-new-game").addEventListener("click", function () {
         $("confirm-new-game").classList.remove("open");
       });
@@ -3472,7 +3486,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("history-chevron").textContent = isOpen ? "▲" : "▼";
       });
 
-      $("btn-restart-from-finish").addEventListener("click", function () { startNewGame(true); });
+      $("btn-restart-from-finish").addEventListener("click", prepareNewRoomWithoutSong);
       $("btn-home-from-finish").addEventListener("click", function () {
         stopAudio();
         showView("home");
