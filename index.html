@@ -1301,6 +1301,12 @@
           </button>
         </div>
 
+        <div id="home-game-code-wrap" style="display:none;text-align:center;margin:-10px 0 16px;">
+          <span class="role-pill" style="margin:0;color:var(--cyan);border-color:rgba(0,243,255,0.45);background:rgba(0,243,255,0.10);">
+            Sala actual: <strong id="home-game-code">#------</strong>
+          </span>
+        </div>
+
         <div class="btn-stack">
           <button type="button" class="btn btn-primary" id="btn-start-game">
             <span>▶</span>
@@ -1356,7 +1362,7 @@
 
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span>Progreso de la partida</span>
+            <span>Progreso · Sala <strong id="game-code-badge" style="color:var(--gold);">#------</strong></span>
             <strong id="game-progress-text">Canción 1 de 20</strong>
           </div>
           <div class="progress-track">
@@ -1395,10 +1401,14 @@
           <div class="alert alert-warn" id="audio-error-alert" role="alert"></div>
         </div>
 
-        <div class="btn-stack">
+        <div class="btn-stack" style="gap:10px;">
           <button type="button" class="btn btn-primary" id="btn-next-song">
             <span id="next-song-label">Siguiente canción</span>
             <span>➔</span>
+          </button>
+          <button type="button" class="btn btn-cyan" id="btn-open-verify" style="min-height:46px;font-size:0.94rem;">
+            <span>✓</span>
+            <span>Verificar Bingo</span>
           </button>
         </div>
 
@@ -1433,11 +1443,98 @@
         </div>
 
         <div class="btn-stack">
+          <button type="button" class="btn btn-cyan" id="btn-verify-from-finish">
+            <span>✓</span><span>Verificar un cartón</span>
+          </button>
           <button type="button" class="btn btn-primary" id="btn-restart-from-finish">
             <span>▶</span><span>Iniciar nuevo juego</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-home-from-finish">
             <span>←</span><span>Volver al inicio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           VISTA 5: VERIFICACIÓN DE BINGO (ANFITRIÓN)
+      ====================================== -->
+      <section id="view-verify" class="view" aria-label="Verificación de bingo">
+        <div class="top-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-verify-back">
+            <span>←</span><span id="verify-back-label">Volver a la partida</span>
+          </button>
+          <span class="role-pill" id="verify-room-badge" style="margin:0;color:var(--gold);border-color:rgba(255,214,10,0.45);">Sala #------</span>
+        </div>
+
+        <div style="text-align:center;margin-bottom:14px;">
+          <h2 class="player-title" style="font-size:1.55rem;">Verificar Bingo</h2>
+          <p id="verify-subtitle" style="font-size:0.82rem;color:var(--muted);margin:4px 0 0;">
+            Han salido 0 de 20 canciones
+          </p>
+        </div>
+
+        <!-- Canciones que SÍ han salido -->
+        <div class="details-box" style="margin-top:0;margin-bottom:12px;">
+          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--green);margin-bottom:8px;" id="verify-played-heading">
+            ✓ Canciones que han salido (0)
+          </div>
+          <p class="history-hint" style="text-align:left;margin-bottom:8px;">
+            Toca un número para escucharlo aquí sin cambiar la canción activa de los jugadores:
+          </p>
+          <div class="chips-grid" id="verify-played-grid" style="justify-content:flex-start;"></div>
+
+          <div class="player-audio-bar" id="verify-audio-bar" style="border-color:rgba(0,243,255,0.45);">
+            <div class="player-audio-top">
+              <span class="player-song-label" id="verify-audio-label" style="color:var(--cyan);">Canción #--</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-cyan btn-sm" id="btn-verify-play-toggle" style="min-height:30px;padding:2px 10px;font-size:0.76rem;">▶ Reproducir</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-verify-stop" style="min-height:30px;padding:2px 10px;font-size:0.76rem;">■</button>
+              </div>
+            </div>
+            <input type="range" class="audio-range" id="verify-audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la canción de comprobación" />
+            <div class="audio-times">
+              <span id="verify-audio-time">0:00</span>
+              <span id="verify-audio-duration">0:00</span>
+            </div>
+          </div>
+          <div class="alert alert-warn" id="verify-audio-error" role="alert"></div>
+        </div>
+
+        <!-- Canciones que AÚN NO han salido -->
+        <details class="details-box" style="margin-bottom:14px;">
+          <summary id="verify-remaining-heading">⏳ Canciones que aún NO han salido (20)</summary>
+          <div class="chips-grid" id="verify-remaining-grid" style="justify-content:flex-start;margin-top:6px;"></div>
+        </details>
+
+        <!-- Comprobador visual del cartón del jugador -->
+        <div class="details-box" style="margin-bottom:14px;">
+          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;">
+            Comprobar cartón del jugador
+          </div>
+          <div class="chips-grid" id="verify-carton-selector" style="margin-bottom:12px;"></div>
+
+          <div class="carton-toolbar" id="verify-carton-toolbar">
+            <span class="carton-count-pill" id="verify-checked-count">✓ Comprobadas: 0 / 12</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-verify-clear-checks" style="min-height:32px;padding:4px 10px;font-size:0.76rem;">↺ Limpiar</button>
+          </div>
+
+          <div class="carton-frame" id="verify-carton-frame" style="margin-bottom:8px;">
+            <img id="verify-carton-img" src="" alt="Cartón a verificar" />
+            <div class="carton-grid-overlay" id="verify-carton-grid" aria-label="Marcar casillas verificadas"></div>
+          </div>
+          <p class="history-hint" style="margin-bottom:0;">
+            Toca cada casilla del cartón para ir tachando las canciones comprobadas (no altera el cartón del jugador).
+          </p>
+        </div>
+
+        <div class="alert alert-ok" id="verify-verdict-alert" role="status" style="margin-bottom:12px;text-align:center;font-weight:800;"></div>
+
+        <div class="btn-stack" style="gap:10px;">
+          <button type="button" class="btn btn-primary" id="btn-verify-confirm-bingo" style="min-height:50px;">
+            <span>🎉</span><span>Confirmar ¡Bingo válido!</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-verify-back-bottom">
+            <span>←</span><span>Volver a la partida</span>
           </button>
         </div>
       </section>
@@ -1449,6 +1546,11 @@
         <div class="player-header">
           <span class="role-pill">Jugador · Bingo Musical</span>
           <h2 class="player-title" id="player-title">Tu Cartón #1</h2>
+          <div id="player-game-code-wrap" style="display:none;margin-top:6px;">
+            <span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:800;letter-spacing:0.08em;color:var(--cyan);border:1px solid rgba(0,243,255,0.4);background:rgba(0,243,255,0.08);">
+              Partida: <strong id="player-game-code">#------</strong>
+            </span>
+          </div>
         </div>
 
         <div class="carton-toolbar" id="player-carton-toolbar">
@@ -1760,6 +1862,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         lastCarton: 0,
         baseUrl: "",
         firebaseUrl: "",
+        gameId: "",
         queue: [],       // Array barajado de números 1..totalSongs
         currentIndex: -1 // Índice actual en queue (-1 = sin partida)
       };
@@ -1781,6 +1884,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             lastCarton: clampInt(parsed.lastCarton, 0, 99, 0),
             baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl.trim() : "",
             firebaseUrl: typeof parsed.firebaseUrl === "string" ? parsed.firebaseUrl.trim() : "",
+            gameId: sanitizeGameId(parsed.gameId),
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
             currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : -1
           };
@@ -1812,6 +1916,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         home: $("view-home"),
         game: $("view-game"),
         finished: $("view-finished"),
+        verify: $("view-verify"),
         player: $("view-player")
       };
 
@@ -1880,44 +1985,86 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return loc.href.split("#")[0].split("?")[0];
       }
 
+      /* ==========================================================
+         CÓDIGO ÚNICO DE PARTIDA (multi-sala para varios equipos)
+      ========================================================== */
+      function sanitizeGameId(raw) {
+        if (typeof raw !== "string") return "";
+        var clean = raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        return (clean.length >= 3 && clean.length <= 24) ? clean : "";
+      }
+
+      function generateGameId() {
+        // Alfabeto legible sin caracteres ambiguos (0/O/1/I)
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var out = "";
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          var buf = new Uint8Array(6);
+          window.crypto.getRandomValues(buf);
+          for (var i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+        } else {
+          for (var j = 0; j < 6; j++) out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function ensureGameId() {
+        if (!state.gameId) {
+          state.gameId = generateGameId();
+          saveState();
+        }
+        return state.gameId;
+      }
+
       function buildCartonUrl(cartonNum) {
+        var gid = ensureGameId();
         var base = getDefaultBaseUrl();
         try {
           var u = new URL(base);
+          u.searchParams.set("partida", gid);
           u.searchParams.set("carton", String(cartonNum));
           return u.toString();
         } catch (e) {
           var clean = base.split("?")[0];
-          return clean + "?carton=" + encodeURIComponent(String(cartonNum));
+          return clean + "?partida=" + encodeURIComponent(gid) + "&carton=" + encodeURIComponent(String(cartonNum));
         }
       }
 
       function buildSongUrl(songNum) {
+        var gid = ensureGameId();
         var base = getDefaultBaseUrl();
         try {
           var u = new URL(base);
+          u.searchParams.set("partida", gid);
           u.searchParams.set("cancion", String(songNum));
           return u.toString();
         } catch (e) {
           var clean = base.split("?")[0];
-          return clean + "?cancion=" + encodeURIComponent(String(songNum));
+          return clean + "?partida=" + encodeURIComponent(gid) + "&cancion=" + encodeURIComponent(String(songNum));
         }
       }
 
       /* ==========================================================
-         DETECCIÓN DE MODO JUGADOR (?carton=N / ?cancion=M)
+         DETECCIÓN DE MODO JUGADOR (?partida=HASH&carton=N / ?cancion=M)
       ========================================================== */
       var PLAYER_SONG_KEY = "bingo_musical_player_song_v1";
+      var PLAYER_GAME_KEY = "bingo_musical_player_game_v1";
       var playerSelectedSong = null;
       var playerManualSong = null;
+      var activePlayerGameId = "";
 
       function getRequestedParamsFromUrl() {
-        var result = { carton: null, cancion: null };
+        var result = { partida: "", carton: null, cancion: null };
         try {
           var params = new URLSearchParams(window.location.search);
+          var rawGame = params.get("partida");
           var rawCarton = params.get("carton");
           var rawSong = params.get("cancion");
           if (window.location.hash) {
+            if (rawGame === null) {
+              var hmG = window.location.hash.match(/partida=([A-Za-z0-9_-]+)/i);
+              if (hmG) rawGame = hmG[1];
+            }
             if (rawCarton === null) {
               var hmC = window.location.hash.match(/carton=(\d+)/i);
               if (hmC) rawCarton = hmC[1];
@@ -1927,6 +2074,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               if (hmS) rawSong = hmS[1];
             }
           }
+          if (rawGame !== null) result.partida = sanitizeGameId(rawGame);
           if (rawCarton !== null) {
             var cn = parseInt(rawCarton, 10);
             result.carton = isNaN(cn) ? -1 : cn;
@@ -1939,9 +2087,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return result;
       }
 
-      function loadSavedPlayerCarton() {
+      function getPlayerCartonStorageKey(gameId) {
+        return gameId ? "bingo_musical_player_carton_v2_" + gameId : PLAYER_STORAGE_KEY;
+      }
+
+      function loadSavedPlayerCarton(gameId) {
         try {
-          var raw = localStorage.getItem(PLAYER_STORAGE_KEY);
+          var raw = localStorage.getItem(getPlayerCartonStorageKey(gameId));
           if (!raw) return null;
           var parsed = JSON.parse(raw);
           return parsed && Number.isInteger(parsed.carton) ? parsed.carton : null;
@@ -2072,15 +2224,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return raw.replace(/\/+$/, "");
       }
 
+      function getFirebaseSongPath(gameId) {
+        return gameId
+          ? "/partidas/" + encodeURIComponent(gameId) + "/cancionActual.json"
+          : "/bingo/cancionActual.json";
+      }
+
       function updateSyncStatus(ok, songNum, mode) {
         var el = $("sync-status");
         if (!el) return;
         if (ok) {
           el.style.color = "var(--green)";
           var source = mode === "firebase" ? "Firebase" : "config.json";
+          var roomTag = state.gameId ? " · Sala #" + state.gameId : "";
           el.textContent = songNum !== null && songNum >= 1
-            ? "● " + source + " actualizado: Canción #" + songNum
-            : "● " + source + " vacío (sin canción activa)";
+            ? "● " + source + roomTag + " actualizado: Canción #" + songNum
+            : "● " + source + roomTag + " vacío (sin canción activa)";
         } else {
           el.style.color = "var(--gold)";
           if (mode === "firebase") {
@@ -2093,15 +2252,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       function syncConfigSong(songNum) {
         var normalized = (songNum !== null && songNum >= 1) ? songNum : null;
+        var gid = ensureGameId();
         var fb = getFirebaseBaseUrl();
         var payload = {
           cancionActual: normalized,
           actualizadoEn: normalized === null ? null : new Date().toISOString()
         };
 
-        // 1) Si hay Firebase configurado (GitHub Pages / internet), escribir allí
+        // 1) Si hay Firebase configurado (GitHub Pages / internet), escribir en la sala única /partidas/<gameId>
         if (fb && typeof fetch === "function") {
-          return fetch(fb + "/bingo/cancionActual.json", {
+          return fetch(fb + getFirebaseSongPath(gid), {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
@@ -2123,7 +2283,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return fetch(CONFIG_API, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cancionActual: normalized }),
+          body: JSON.stringify({ gameId: gid, cancionActual: normalized }),
           cache: "no-store"
         }).then(function (res) {
           updateSyncStatus(res.ok, normalized, "local");
@@ -2136,8 +2296,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       function fetchCurrentSongFromConfig() {
         var fb = getFirebaseBaseUrl();
+        var gid = activePlayerGameId || state.gameId || "";
         var url = fb
-          ? fb + "/bingo/cancionActual.json?ts=" + Date.now()
+          ? fb + getFirebaseSongPath(gid) + "?ts=" + Date.now()
           : CONFIG_FILE + "?ts=" + Date.now();
 
         if (!fb && window.location.protocol.indexOf("http") !== 0) {
@@ -2152,6 +2313,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return res.json();
           })
           .then(function (data) {
+            // En modo local con varias partidas en config.json
+            if (!fb && gid && data && data.partidas && typeof data.partidas === "object") {
+              var room = data.partidas[gid];
+              var rVal = room ? room.cancionActual : null;
+              if (rVal === null || rVal === undefined || String(rVal).trim() === "") {
+                return { ok: true, cancion: null };
+              }
+              var rn = parseInt(rVal, 10);
+              return { ok: true, cancion: (!isNaN(rn) && rn >= 1) ? rn : null };
+            }
             var val = (data && typeof data === "object") ? data.cancionActual : data;
             if (val === null || val === undefined || String(val).trim() === "") {
               return { ok: true, cancion: null };
@@ -2169,7 +2340,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var pendingMarkCellIndex = null;
 
       function getCartonMarksKey(cartonNum) {
-        return "bingo_musical_marks_v1_c" + cartonNum;
+        return activePlayerGameId
+          ? "bingo_musical_marks_v2_" + activePlayerGameId + "_c" + cartonNum
+          : "bingo_musical_marks_v1_c" + cartonNum;
       }
 
       function loadCartonMarks(cartonNum) {
@@ -2277,7 +2450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("modal-confirm-mark").classList.add("open");
       }
 
-      function renderPlayerView(cartonNum, songFromUrl) {
+      function renderPlayerView(cartonNum, songFromUrl, gameId) {
         showView("player");
         var img = $("player-carton-img");
         var err = $("player-error-alert");
@@ -2285,7 +2458,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var toolbar = $("player-carton-toolbar");
         var dlBtn = $("btn-download-carton");
 
-        // Siempre empezar sin ninguna canción visible hasta consultar config.json
+        activePlayerGameId = sanitizeGameId(gameId || "");
+        var codeWrap = $("player-game-code-wrap");
+        if (activePlayerGameId) {
+          $("player-game-code").textContent = "#" + activePlayerGameId;
+          codeWrap.style.display = "block";
+          try { localStorage.setItem(PLAYER_GAME_KEY, activePlayerGameId); } catch (e) {}
+        } else {
+          codeWrap.style.display = "none";
+        }
+
+        // Siempre empezar sin ninguna canción visible hasta consultar la partida en Firebase / config.json
         stopAudio();
         currentDisplayedSong = null;
         playerManualSong = null;
@@ -2342,9 +2525,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return;
         }
 
-        // Guardar cartón en el dispositivo del jugador
+        // Guardar cartón en el dispositivo del jugador (aislado por código de partida)
         try {
-          localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify({ carton: cartonNum, ts: Date.now() }));
+          localStorage.setItem(
+            getPlayerCartonStorageKey(activePlayerGameId),
+            JSON.stringify({ carton: cartonNum, gameId: activePlayerGameId, ts: Date.now() })
+          );
         } catch (e) {}
 
         var filename = getCartonFilename(cartonNum);
@@ -2425,6 +2611,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("home-total-songs").textContent = String(state.totalSongs);
         $("home-assigned-cartones").textContent = state.lastCarton + " / " + state.totalCartones;
 
+        var codeWrap = $("home-game-code-wrap");
+        if (state.gameId) {
+          $("home-game-code").textContent = "#" + state.gameId;
+          codeWrap.style.display = "block";
+        } else {
+          codeWrap.style.display = "none";
+        }
+
         var resumeBtn = $("btn-resume-game");
         if (hasActiveGame()) {
           resumeBtn.style.display = "inline-flex";
@@ -2435,8 +2629,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("confirm-new-game").classList.remove("open");
       }
 
-      function startNewGame() {
+      function startNewGame(forceNewRoom) {
         stopAudio();
+        // Si es una partida nueva confirmada (o no existía código de sala), generar hash único nuevo.
+        // Si el anfitrión repartió cartones QR antes de iniciar por primera vez, conservar esa sala.
+        if (forceNewRoom || !state.gameId) {
+          state.gameId = generateGameId();
+          state.lastCarton = 0;
+          activeQrCarton = null;
+        }
         state.queue = buildShuffledQueue(state.totalSongs);
         state.currentIndex = 0;
         saveState();
@@ -2610,6 +2811,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function showAudioErrorMessage(code) {
         updatePlayingUI(false);
         var fname = getSongFilename(currentDisplayedSong);
+        if (views.verify.classList.contains("active")) {
+          var vErr = $("verify-audio-error");
+          vErr.innerHTML =
+            code === 3
+              ? "El navegador no pudo decodificar <strong>Canciones/" + fname + "</strong>."
+              : "No se encontró <strong>Canciones/" + fname + "</strong>.";
+          vErr.classList.add("show");
+          return;
+        }
         if (views.player.classList.contains("active")) {
           var pErr = $("player-audio-error");
           pErr.innerHTML =
@@ -2667,6 +2877,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function clearAudioError() {
         $("audio-error-alert").classList.remove("show");
         $("player-audio-error").classList.remove("show");
+        $("verify-audio-error").classList.remove("show");
       }
 
       function clearAudioErrorOnPlayback() {
@@ -2678,6 +2889,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("song-stage").classList.toggle("playing", isPlaying);
         $("play-icon").textContent = isPlaying ? "⏸" : "▶";
         $("play-label").textContent = isPlaying ? "Pausar" : "Reproducir";
+
+        var vBtn = $("btn-verify-play-toggle");
+        if (vBtn) {
+          vBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Reproducir";
+        }
 
         var pIcon = $("player-play-icon");
         var pLabel = $("player-play-label");
@@ -2709,6 +2925,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         updatePlayingUI(false);
         $("audio-seek").value = $("audio-seek").max || 100;
         $("player-audio-seek").value = $("player-audio-seek").max || 100;
+        $("verify-audio-seek").value = $("verify-audio-seek").max || 100;
       });
       audio.addEventListener("loadedmetadata", function () {
         clearAudioError();
@@ -2718,6 +2935,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           $("audio-seek").max = audio.duration;
           $("player-audio-duration").textContent = durText;
           $("player-audio-seek").max = audio.duration;
+          $("verify-audio-duration").textContent = durText;
+          $("verify-audio-seek").max = audio.duration;
         }
       });
       audio.addEventListener("timeupdate", function () {
@@ -2725,9 +2944,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var curText = formatTime(audio.currentTime);
           $("audio-current-time").textContent = curText;
           $("player-audio-time").textContent = curText;
+          $("verify-audio-time").textContent = curText;
           if (isFinite(audio.duration) && audio.duration > 0) {
             $("audio-seek").value = audio.currentTime;
             $("player-audio-seek").value = audio.currentTime;
+            $("verify-audio-seek").value = audio.currentTime;
           }
         }
       });
@@ -2808,6 +3029,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var songNum = state.queue[idx];
         var isLast = idx >= total - 1;
 
+        $("game-code-badge").textContent = "#" + ensureGameId();
         $("game-progress-text").textContent = "Canción " + (idx + 1) + " de " + total;
         $("game-progress-fill").style.width = (((idx + 1) / total) * 100).toFixed(1) + "%";
         $("history-toggle-label").textContent = "Historial de canciones (" + (idx + 1) + "/" + total + ")";
@@ -2932,6 +3154,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          MODAL QR DE CARTONES (asignación secuencial 1..12)
       ========================================================== */
       function openQrModal(issueNext) {
+        ensureGameId();
         if (issueNext) {
           if (state.lastCarton < state.totalCartones) {
             state.lastCarton += 1;
@@ -2958,6 +3181,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("qr-file-warning").classList.toggle("show", isFile && !state.baseUrl);
         $("input-base-url").value = state.baseUrl || getDefaultBaseUrl();
         $("confirm-reset-cartones").classList.remove("open");
+        $("modal-qr-title").textContent = state.gameId
+          ? "QR de Cartones · #" + state.gameId
+          : "QR de Cartones";
 
         if (assigned === 0) {
           $("qr-carton-title").textContent = "Ningún cartón asignado aún";
@@ -3046,11 +3272,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (hasActiveGame()) {
           $("confirm-new-game").classList.add("open");
         } else {
-          startNewGame();
+          startNewGame(false);
         }
       });
 
-      $("btn-confirm-new-game").addEventListener("click", startNewGame);
+      $("btn-confirm-new-game").addEventListener("click", function () { startNewGame(true); });
       $("btn-cancel-new-game").addEventListener("click", function () {
         $("confirm-new-game").classList.remove("open");
       });
@@ -3088,7 +3314,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("history-chevron").textContent = isOpen ? "▲" : "▼";
       });
 
-      $("btn-restart-from-finish").addEventListener("click", startNewGame);
+      $("btn-restart-from-finish").addEventListener("click", function () { startNewGame(true); });
       $("btn-home-from-finish").addEventListener("click", function () {
         stopAudio();
         showView("home");
@@ -3222,13 +3448,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       $("btn-settings-reset-game").addEventListener("click", function () {
         stopAudio();
+        syncConfigSong(null);
         state.queue = [];
         state.currentIndex = -1;
+        state.gameId = "";
+        state.lastCarton = 0;
+        activeQrCarton = null;
         saveState();
-        syncConfigSong(null);
         renderHomeStats();
         $("modal-settings").classList.remove("open");
-        showToast("Partida reiniciada");
+        showToast("Partida reiniciada (nueva sala al iniciar)");
       });
 
       $("btn-settings-reset-all-ask").addEventListener("click", function () {
@@ -3347,6 +3576,231 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       });
 
+      /* ==========================================================
+         PANTALLA DE VERIFICACIÓN DE BINGO (ANFITRIÓN)
+      ========================================================== */
+      var verifyReturnView = "game";
+      var verifySelectedCarton = 1;
+      var verifyChecksByCarton = {}; // Temporal por sesión de verificación (no modifica cartón del jugador)
+
+      function openVerifyView(returnTo) {
+        verifyReturnView = returnTo || (hasActiveGame() ? "game" : "finished");
+        stopAudio();
+        showView("verify");
+
+        var total = state.queue.length || state.totalSongs;
+        var playedEnd = Math.min(state.queue.length, state.currentIndex + 1);
+        var playedSongs = state.queue.slice(0, Math.max(0, playedEnd));
+        var playedSet = {};
+        playedSongs.forEach(function (n, idx) { playedSet[n] = idx + 1; });
+
+        var remainingSongs = [];
+        for (var r = 1; r <= total; r++) {
+          if (!Object.prototype.hasOwnProperty.call(playedSet, r)) remainingSongs.push(r);
+        }
+
+        $("verify-room-badge").textContent = state.gameId ? "Sala #" + state.gameId : "Sin sala";
+        $("verify-back-label").textContent =
+          verifyReturnView === "finished" ? "Volver al resumen" : "Volver a la partida";
+        $("verify-subtitle").textContent =
+          "Han salido " + playedSongs.length + " de " + total + " canciones";
+        $("verify-played-heading").textContent =
+          "✓ Canciones que han salido (" + playedSongs.length + ")";
+        $("verify-remaining-heading").textContent =
+          "⏳ Canciones que aún NO han salido (" + remainingSongs.length + ")";
+        $("verify-audio-bar").classList.remove("open");
+        $("verify-audio-error").classList.remove("show");
+        $("verify-verdict-alert").classList.remove("show");
+
+        // Canciones jugadas (en orden de turno — reproducción local sin tocar Firebase)
+        var playedGrid = $("verify-played-grid");
+        playedGrid.innerHTML = "";
+        if (playedSongs.length === 0) {
+          playedGrid.innerHTML = "<span style='font-size:0.82rem;color:var(--muted);'>Todavía no ha salido ninguna canción.</span>";
+        } else {
+          playedSongs.forEach(function (songNum, i) {
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip played";
+            chip.textContent = "#" + (i + 1) + " · " + songNum;
+            chip.title = "Turno " + (i + 1) + ": Canción " + songNum + " — Toca para escuchar";
+            chip.addEventListener("click", function () {
+              Array.prototype.forEach.call(playedGrid.querySelectorAll(".chip"), function (el) {
+                el.classList.remove("selected");
+              });
+              chip.classList.add("selected");
+              playVerifySong(songNum, i + 1);
+            });
+            playedGrid.appendChild(chip);
+          });
+        }
+
+        // Canciones aún NO salidas
+        var remGrid = $("verify-remaining-grid");
+        remGrid.innerHTML = "";
+        if (remainingSongs.length === 0) {
+          remGrid.innerHTML = "<span style='font-size:0.82rem;color:var(--green);'>¡Ya han salido todas las canciones!</span>";
+        } else {
+          remainingSongs.forEach(function (songNum) {
+            var chip = document.createElement("span");
+            chip.className = "chip";
+            chip.style.opacity = "0.48";
+            chip.style.cursor = "default";
+            chip.textContent = String(songNum);
+            remGrid.appendChild(chip);
+          });
+        }
+
+        // Selector de cartón 1..totalCartones
+        if (verifySelectedCarton < 1 || verifySelectedCarton > state.totalCartones) {
+          verifySelectedCarton = 1;
+        }
+        renderVerifyCartonSelector();
+        renderVerifyCarton(verifySelectedCarton);
+      }
+
+      function playVerifySong(songNum, turnNum) {
+        loadSongIntoAudio(songNum);
+        $("verify-audio-label").textContent = "Turno #" + turnNum + " · Canción " + songNum;
+        $("verify-audio-seek").value = 0;
+        $("verify-audio-time").textContent = "0:00";
+        $("verify-audio-duration").textContent = "0:00";
+        $("verify-audio-error").classList.remove("show");
+        $("verify-audio-bar").classList.add("open");
+        wantAutoPlayAfterRepair = true;
+        var p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function (err) {
+            if (audio.error || (err && err.name === "AbortError")) return;
+            $("verify-audio-error").textContent = "Pulsa Reproducir para escuchar esta canción.";
+            $("verify-audio-error").classList.add("show");
+          });
+        }
+      }
+
+      function renderVerifyCartonSelector() {
+        var sel = $("verify-carton-selector");
+        sel.innerHTML = "";
+        for (var i = 1; i <= state.totalCartones; i++) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = String(i);
+          if (i === verifySelectedCarton) btn.classList.add("selected");
+          (function (n) {
+            btn.addEventListener("click", function () {
+              verifySelectedCarton = n;
+              $("verify-verdict-alert").classList.remove("show");
+              renderVerifyCartonSelector();
+              renderVerifyCarton(n);
+            });
+          })(i);
+          sel.appendChild(btn);
+        }
+      }
+
+      function renderVerifyCarton(cartonNum) {
+        var img = $("verify-carton-img");
+        img.src = getCartonPath(cartonNum);
+        img.alt = "Cartón " + cartonNum + " a verificar";
+
+        if (!Array.isArray(verifyChecksByCarton[cartonNum])) {
+          verifyChecksByCarton[cartonNum] = [];
+        }
+        var checks = verifyChecksByCarton[cartonNum];
+        var grid = $("verify-carton-grid");
+        grid.innerHTML = "";
+
+        var stampSvg =
+          '<svg class="mark-stamp" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+            '<circle cx="32" cy="32" r="26" fill="rgba(10,12,42,0.55)" stroke="#00f3ff" stroke-width="5"/>' +
+            '<path d="M19 33l9 9 17-19" stroke="#38f29c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+
+        for (var i = 0; i < 12; i++) {
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "carton-cell";
+          if (checks.indexOf(i) !== -1) cell.classList.add("marked");
+          cell.innerHTML = stampSvg;
+          (function (idx) {
+            cell.addEventListener("click", function () {
+              var arr = verifyChecksByCarton[cartonNum];
+              var pos = arr.indexOf(idx);
+              if (pos !== -1) arr.splice(pos, 1);
+              else arr.push(idx);
+              renderVerifyCarton(cartonNum);
+            });
+          })(i);
+          grid.appendChild(cell);
+        }
+
+        $("verify-checked-count").textContent = "✓ Comprobadas: " + checks.length + " / 12";
+        $("btn-verify-clear-checks").disabled = checks.length === 0;
+      }
+
+      function exitVerifyView() {
+        stopAudio();
+        $("verify-audio-bar").classList.remove("open");
+        if (verifyReturnView === "finished" || !hasActiveGame()) {
+          showView(verifyReturnView === "finished" ? "finished" : "home");
+          if (verifyReturnView !== "finished") renderHomeStats();
+        } else {
+          showView("game");
+          // Restaurar la canción real en curso en la pantalla principal sin cambiar Firebase
+          var realSong = state.queue[state.currentIndex];
+          $("song-number").textContent = String(realSong);
+          $("song-badge").textContent = "Canción seleccionada";
+          loadSongIntoAudio(realSong);
+        }
+      }
+
+      $("btn-open-verify").addEventListener("click", function () { openVerifyView("game"); });
+      $("btn-verify-from-finish").addEventListener("click", function () { openVerifyView("finished"); });
+      $("btn-verify-back").addEventListener("click", exitVerifyView);
+      $("btn-verify-back-bottom").addEventListener("click", exitVerifyView);
+
+      $("btn-verify-play-toggle").addEventListener("click", function () {
+        if (currentDisplayedSong === null) return;
+        if (!audio.paused) {
+          wantAutoPlayAfterRepair = false;
+          audio.pause();
+        } else {
+          wantAutoPlayAfterRepair = true;
+          var p = audio.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      });
+
+      $("btn-verify-stop").addEventListener("click", function () {
+        stopAudio();
+      });
+
+      $("verify-audio-seek").addEventListener("input", function () {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = parseFloat(this.value);
+        }
+      });
+
+      $("btn-verify-clear-checks").addEventListener("click", function () {
+        verifyChecksByCarton[verifySelectedCarton] = [];
+        $("verify-verdict-alert").classList.remove("show");
+        renderVerifyCarton(verifySelectedCarton);
+      });
+
+      $("btn-verify-confirm-bingo").addEventListener("click", function () {
+        var checks = verifyChecksByCarton[verifySelectedCarton] || [];
+        var box = $("verify-verdict-alert");
+        if (checks.length < 12) {
+          box.className = "alert alert-warn show";
+          box.textContent = "Has comprobado " + checks.length + " de 12 casillas del Cartón #" + verifySelectedCarton + ". Marca las 12 antes de dar el Bingo por válido.";
+        } else {
+          box.className = "alert alert-ok show";
+          box.textContent = "🎉 ¡BINGO VÁLIDO confirmado para el Cartón #" + verifySelectedCarton + " (12/12 canciones verificadas)!";
+          showToast("🎉 ¡BINGO VÁLIDO! Cartón #" + verifySelectedCarton);
+        }
+      });
+
       // Eventos de marcar / desmarcar casillas del cartón con confirmación
       $("btn-confirm-mark-yes").addEventListener("click", function () {
         if (activePlayerCartonNum === null || pendingMarkCellIndex === null) {
@@ -3423,9 +3877,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          INICIALIZACIÓN
       ========================================================== */
       var reqParams = getRequestedParamsFromUrl();
-      if (reqParams.carton !== null || reqParams.cancion !== null) {
-        var targetCarton = reqParams.carton !== null ? reqParams.carton : loadSavedPlayerCarton();
-        renderPlayerView(targetCarton, reqParams.cancion);
+      if (reqParams.carton !== null || reqParams.cancion !== null || reqParams.partida) {
+        var reqGameId = reqParams.partida;
+        if (!reqGameId) {
+          try { reqGameId = sanitizeGameId(localStorage.getItem(PLAYER_GAME_KEY) || ""); } catch (e) {}
+        }
+        var targetCarton = reqParams.carton !== null ? reqParams.carton : loadSavedPlayerCarton(reqGameId);
+        renderPlayerView(targetCarton, reqParams.cancion, reqGameId);
       } else {
         // Al abrir la pantalla inicial, NO reescribir config.json con una partida antigua guardada
         renderHomeStats();
