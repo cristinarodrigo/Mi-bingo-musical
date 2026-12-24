@@ -728,6 +728,102 @@
       box-shadow: 0 0 12px rgba(0, 243, 255, 0.65);
     }
 
+    /* Lista con número y nombre de canción (historial / verificación) */
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .song-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 243, 255, 0.34);
+      background: rgba(0, 243, 255, 0.08);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .song-row:active {
+      transform: scale(0.99);
+    }
+
+    .song-row.current {
+      background: linear-gradient(135deg, rgba(255, 42, 157, 0.30), rgba(180, 76, 255, 0.28));
+      border-color: var(--pink);
+      box-shadow: 0 0 12px rgba(255, 42, 157, 0.30);
+    }
+
+    .song-row.selected {
+      background: rgba(0, 243, 255, 0.22);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+    }
+
+    .song-row.pending {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.10);
+      color: var(--muted);
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .song-row-num {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: rgba(6, 7, 28, 0.75);
+      border: 1px solid rgba(0, 243, 255, 0.45);
+      color: var(--cyan);
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .song-row.current .song-row-num {
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .song-row.pending .song-row-num {
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--muted);
+    }
+
+    .song-row-title {
+      flex: 1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #fff;
+    }
+
+    .song-row.pending .song-row-title {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .song-row-turn {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .chip:disabled {
       opacity: 0.35;
       cursor: default;
@@ -1950,6 +2046,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return m + ":" + (s < 10 ? "0" : "") + s;
       }
 
+      // Catálogo de canciones (se muestra en el historial, resumen y verificación — no en la tarjeta principal)
+      var SONG_TITLES = {
+        1: "Livin' on a Prayer (Bon Jovi)",
+        2: "Si tus piernas (Dani Fernández)",
+        3: "Bad Romance (Lady Gaga)",
+        4: "Waka Waka (Shakira)",
+        5: "Rolling in the Deep (Adele)",
+        6: "Take On Me (a-ha)",
+        7: "El universo sobre mí (Amaral)",
+        8: "Every Breath You Take (The Police)",
+        9: "Shape of You (Ed Sheeran)",
+        10: "Mon Amour (Remix) (Aitana)",
+        11: "With or Without You (U2)",
+        12: "El secreto de las tortugas (Maldita Nerea)",
+        13: "Aire (Pedro Marín)",
+        14: "Como una Ola (Rocío Jurado)",
+        15: "Y Voló (Los Pecos)",
+        16: "Me llamas (José Luis Perales)",
+        17: "Smells Like Teen Spirit (Nirvana)",
+        18: "Flowers (Miley Cyrus)",
+        19: "Walking in Memphis (Cher)",
+        20: "Material Girl (Madonna)"
+      };
+
+      function getSongTitle(n) {
+        return Object.prototype.hasOwnProperty.call(SONG_TITLES, n)
+          ? SONG_TITLES[n]
+          : "Canción " + n;
+      }
+
       function getSongFilename(n) {
         return "Cancion " + n + ".m4a";
       }
@@ -3077,33 +3203,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       function renderHistoryGrid() {
         var grid = $("history-grid");
+        grid.className = "song-list";
         grid.innerHTML = "";
-        var total = state.queue.length;
-        var playedSet = {};
-        for (var i = 0; i <= state.currentIndex; i++) {
-          playedSet[state.queue[i]] = i;
-        }
         var currentSong = state.queue[state.currentIndex];
 
-        for (var n = 1; n <= total; n++) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip";
-          btn.textContent = String(n);
+        for (var i = 0; i <= state.currentIndex; i++) {
+          var n = state.queue[i];
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "song-row";
+          if (n === currentSong) row.classList.add("current");
 
-          if (n === currentSong) {
-            btn.classList.add("current");
-            btn.title = "Canción actual";
-          } else if (Object.prototype.hasOwnProperty.call(playedSet, n)) {
-            btn.classList.add("played");
-            btn.title = "Salió en el turno " + (playedSet[n] + 1) + ". Toca para reproducir.";
-          } else {
-            btn.disabled = true;
-            btn.title = "Aún no ha salido";
-          }
+          var numSpan = document.createElement("span");
+          numSpan.className = "song-row-num";
+          numSpan.textContent = String(n);
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "song-row-title";
+          titleSpan.textContent = getSongTitle(n);
+
+          var turnSpan = document.createElement("span");
+          turnSpan.className = "song-row-turn";
+          turnSpan.textContent = "#" + (i + 1) + (n === currentSong ? " · Actual" : " · ▶");
+
+          row.appendChild(numSpan);
+          row.appendChild(titleSpan);
+          row.appendChild(turnSpan);
 
           (function (songNumber) {
-            btn.addEventListener("click", function () {
+            row.addEventListener("click", function () {
               if (isRolling) return;
               $("song-number").textContent = String(songNumber);
               $("song-badge").textContent =
@@ -3114,7 +3242,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             });
           })(n);
 
-          grid.appendChild(btn);
+          grid.appendChild(row);
         }
       }
 
@@ -3127,14 +3255,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("finish-audio-box").classList.remove("show");
 
         var grid = $("finish-grid");
+        grid.className = "song-list";
         grid.innerHTML = "";
         state.queue.forEach(function (songNum, i) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip played";
-          btn.textContent = String(songNum);
-          btn.title = "Turno " + (i + 1) + " — Toca para reproducir";
-          btn.addEventListener("click", function () {
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "song-row";
+          row.title = "Turno " + (i + 1) + " — Toca para reproducir";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "song-row-num";
+          numSpan.textContent = String(songNum);
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "song-row-title";
+          titleSpan.textContent = getSongTitle(songNum);
+
+          var turnSpan = document.createElement("span");
+          turnSpan.className = "song-row-turn";
+          turnSpan.textContent = "#" + (i + 1) + " · ▶";
+
+          row.appendChild(numSpan);
+          row.appendChild(titleSpan);
+          row.appendChild(turnSpan);
+
+          row.addEventListener("click", function () {
             currentDisplayedSong = songNum;
             syncConfigSong(songNum);
             audio.src = getSongPath(songNum);
@@ -3144,9 +3289,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var fBox = $("finish-audio-box");
             fBox.classList.remove("alert-warn");
             fBox.classList.add("alert-info", "show");
-            $("finish-audio-label").textContent = "Reproduciendo Canción " + songNum + " (turno " + (i + 1) + ")";
+            $("finish-audio-label").textContent = "Reproduciendo #" + songNum + " — " + getSongTitle(songNum);
           });
-          grid.appendChild(btn);
+          grid.appendChild(row);
         });
       }
 
@@ -3614,40 +3759,66 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         // Canciones jugadas (en orden de turno — reproducción local sin tocar Firebase)
         var playedGrid = $("verify-played-grid");
+        playedGrid.className = "song-list";
         playedGrid.innerHTML = "";
         if (playedSongs.length === 0) {
           playedGrid.innerHTML = "<span style='font-size:0.82rem;color:var(--muted);'>Todavía no ha salido ninguna canción.</span>";
         } else {
           playedSongs.forEach(function (songNum, i) {
-            var chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "chip played";
-            chip.textContent = "#" + (i + 1) + " · " + songNum;
-            chip.title = "Turno " + (i + 1) + ": Canción " + songNum + " — Toca para escuchar";
-            chip.addEventListener("click", function () {
-              Array.prototype.forEach.call(playedGrid.querySelectorAll(".chip"), function (el) {
+            var row = document.createElement("button");
+            row.type = "button";
+            row.className = "song-row";
+            row.title = "Turno " + (i + 1) + ": " + songNum + ". " + getSongTitle(songNum) + " — Toca para escuchar";
+
+            var numSpan = document.createElement("span");
+            numSpan.className = "song-row-num";
+            numSpan.textContent = String(songNum);
+
+            var titleSpan = document.createElement("span");
+            titleSpan.className = "song-row-title";
+            titleSpan.textContent = getSongTitle(songNum);
+
+            var turnSpan = document.createElement("span");
+            turnSpan.className = "song-row-turn";
+            turnSpan.textContent = "#" + (i + 1) + " · ▶";
+
+            row.appendChild(numSpan);
+            row.appendChild(titleSpan);
+            row.appendChild(turnSpan);
+
+            row.addEventListener("click", function () {
+              Array.prototype.forEach.call(playedGrid.querySelectorAll(".song-row"), function (el) {
                 el.classList.remove("selected");
               });
-              chip.classList.add("selected");
+              row.classList.add("selected");
               playVerifySong(songNum, i + 1);
             });
-            playedGrid.appendChild(chip);
+            playedGrid.appendChild(row);
           });
         }
 
         // Canciones aún NO salidas
         var remGrid = $("verify-remaining-grid");
+        remGrid.className = "song-list";
         remGrid.innerHTML = "";
         if (remainingSongs.length === 0) {
           remGrid.innerHTML = "<span style='font-size:0.82rem;color:var(--green);'>¡Ya han salido todas las canciones!</span>";
         } else {
           remainingSongs.forEach(function (songNum) {
-            var chip = document.createElement("span");
-            chip.className = "chip";
-            chip.style.opacity = "0.48";
-            chip.style.cursor = "default";
-            chip.textContent = String(songNum);
-            remGrid.appendChild(chip);
+            var row = document.createElement("div");
+            row.className = "song-row pending";
+
+            var numSpan = document.createElement("span");
+            numSpan.className = "song-row-num";
+            numSpan.textContent = String(songNum);
+
+            var titleSpan = document.createElement("span");
+            titleSpan.className = "song-row-title";
+            titleSpan.textContent = getSongTitle(songNum);
+
+            row.appendChild(numSpan);
+            row.appendChild(titleSpan);
+            remGrid.appendChild(row);
           });
         }
 
@@ -3661,7 +3832,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       function playVerifySong(songNum, turnNum) {
         loadSongIntoAudio(songNum);
-        $("verify-audio-label").textContent = "Turno #" + turnNum + " · Canción " + songNum;
+        $("verify-audio-label").textContent = "Turno #" + turnNum + " · " + songNum + ". " + getSongTitle(songNum);
         $("verify-audio-seek").value = 0;
         $("verify-audio-time").textContent = "0:00";
         $("verify-audio-duration").textContent = "0:00";
