@@ -1460,6 +1460,18 @@
         <input type="number" class="input" id="input-total-cartones" min="1" max="99" value="12" />
       </div>
 
+      <div class="field">
+        <label for="input-firebase-url">Sincronización en nube (Firebase, para GitHub Pages)</label>
+        <input type="url" class="input" id="input-firebase-url" placeholder="https://tu-proyecto-default-rtdb.europe-west1.firebasedatabase.app" />
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-test-firebase">Probar conexión</button>
+          <span id="firebase-test-status" style="font-size:0.75rem;color:var(--muted);"></span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;line-height:1.35;">
+          Opcional. Necesario en GitHub Pages para que todos los móviles reciban la última canción del anfitrión. Si lo dejas fijo en <code>FIREBASE_DB_URL</code> dentro de <code>index.html</code>, nadie tendrá que configurarlo.
+        </div>
+      </div>
+
       <div class="alert alert-info show" style="font-size:0.78rem;margin-bottom:14px;">
         <strong>Rutas esperadas:</strong><br />
         • Audio: <code>Canciones/Cancion 1.m4a</code> … <code>Cancion 20.m4a</code><br />
@@ -1560,6 +1572,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* ==========================================================
          CONSTANTES Y ESTADO PERSISTENTE (localStorage, sin BD)
       ========================================================== */
+      // Para sincronizar la canción actual en GitHub Pages entre todos los móviles,
+      // pega aquí la URL de tu Firebase Realtime Database (plan gratuito):
+      // Ejemplo: "https://mi-bingo-default-rtdb.europe-west1.firebasedatabase.app"
+      var FIREBASE_DB_URL = "https://mi-bingo-musical-default-rtdb.europe-west1.firebasedatabase.app";
+
       var STORAGE_KEY = "bingo_musical_state_v1";
       var PLAYER_STORAGE_KEY = "bingo_musical_player_carton_v1";
 
@@ -1568,6 +1585,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         totalCartones: 12,
         lastCarton: 0,
         baseUrl: "",
+        firebaseUrl: "",
         queue: [],       // Array barajado de números 1..totalSongs
         currentIndex: -1 // Índice actual en queue (-1 = sin partida)
       };
@@ -1588,6 +1606,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             totalCartones: clampInt(parsed.totalCartones, 1, 99, 12),
             lastCarton: clampInt(parsed.lastCarton, 0, 99, 0),
             baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl.trim() : "",
+            firebaseUrl: typeof parsed.firebaseUrl === "string" ? parsed.firebaseUrl.trim() : "",
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
             currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : -1
           };
@@ -1872,54 +1891,94 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var CONFIG_FILE = "config.json";
       var CONFIG_API = "/api/config";
 
-      function updateSyncStatus(ok, songNum) {
+      function getFirebaseBaseUrl() {
+        var raw = (state.firebaseUrl || FIREBASE_DB_URL || "").trim();
+        if (!raw) return "";
+        if (raw.indexOf("https://") !== 0 && raw.indexOf("http://") !== 0) return "";
+        return raw.replace(/\/+$/, "");
+      }
+
+      function updateSyncStatus(ok, songNum, mode) {
         var el = $("sync-status");
         if (!el) return;
         if (ok) {
           el.style.color = "var(--green)";
+          var source = mode === "firebase" ? "Firebase" : "config.json";
           el.textContent = songNum !== null && songNum >= 1
-            ? "● config.json actualizado: Canción #" + songNum
-            : "● config.json vacío (sin canción activa)";
+            ? "● " + source + " actualizado: Canción #" + songNum
+            : "● " + source + " vacío (sin canción activa)";
         } else {
           el.style.color = "var(--gold)";
-          el.textContent = "⚠ No se pudo actualizar config.json (abre la app desde el servidor con /api/config)";
+          if (mode === "firebase") {
+            el.textContent = "⚠ No se pudo guardar en Firebase (revisa la URL y las reglas de prueba)";
+          } else {
+            el.textContent = "⚠ Sin servidor /api/config: para sincronizar en GitHub Pages añade tu URL de Firebase en Ajustes";
+          }
         }
       }
 
       function syncConfigSong(songNum) {
         var normalized = (songNum !== null && songNum >= 1) ? songNum : null;
+        var fb = getFirebaseBaseUrl();
+        var payload = {
+          cancionActual: normalized,
+          actualizadoEn: normalized === null ? null : new Date().toISOString()
+        };
+
+        // 1) Si hay Firebase configurado (GitHub Pages / internet), escribir allí
+        if (fb && typeof fetch === "function") {
+          return fetch(fb + "/bingo/cancionActual.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            cache: "no-store"
+          }).then(function (res) {
+            updateSyncStatus(res.ok, normalized, "firebase");
+            return res.ok;
+          }).catch(function () {
+            updateSyncStatus(false, normalized, "firebase");
+            return false;
+          });
+        }
+
+        // 2) Modo servidor local (config.json via /api/config)
         if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
-          updateSyncStatus(false, normalized);
+          updateSyncStatus(false, normalized, "local");
           return Promise.resolve(false);
         }
-        var payload = {
-          cancionActual: normalized
-        };
         return fetch(CONFIG_API, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ cancionActual: normalized }),
           cache: "no-store"
         }).then(function (res) {
-          updateSyncStatus(res.ok, normalized);
+          updateSyncStatus(res.ok, normalized, "local");
           return res.ok;
         }).catch(function () {
-          updateSyncStatus(false, normalized);
+          updateSyncStatus(false, normalized, "local");
           return false;
         });
       }
 
       function fetchCurrentSongFromConfig() {
-        if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
+        var fb = getFirebaseBaseUrl();
+        var url = fb
+          ? fb + "/bingo/cancionActual.json?ts=" + Date.now()
+          : CONFIG_FILE + "?ts=" + Date.now();
+
+        if (!fb && window.location.protocol.indexOf("http") !== 0) {
           return Promise.resolve({ ok: false, cancion: null });
         }
-        return fetch(CONFIG_FILE + "?ts=" + Date.now(), { cache: "no-store" })
+        if (typeof fetch !== "function") {
+          return Promise.resolve({ ok: false, cancion: null });
+        }
+        return fetch(url, { cache: "no-store" })
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           })
           .then(function (data) {
-            var val = data ? data.cancionActual : null;
+            var val = (data && typeof data === "object") ? data.cancionActual : data;
             if (val === null || val === undefined || String(val).trim() === "") {
               return { ok: true, cancion: null };
             }
@@ -2812,8 +2871,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-open-settings").addEventListener("click", function () {
         $("input-total-songs").value = String(state.totalSongs);
         $("input-total-cartones").value = String(state.totalCartones);
+        $("input-firebase-url").value = state.firebaseUrl || FIREBASE_DB_URL || "";
+        $("firebase-test-status").textContent = "";
         $("confirm-reset-all").classList.remove("open");
         $("modal-settings").classList.add("open");
+      });
+      $("btn-test-firebase").addEventListener("click", function () {
+        var raw = $("input-firebase-url").value.trim().replace(/\/+$/, "");
+        var st = $("firebase-test-status");
+        if (!raw || (raw.indexOf("https://") !== 0 && raw.indexOf("http://") !== 0)) {
+          st.style.color = "var(--gold)";
+          st.textContent = "Introduce una URL válida (https://...)";
+          return;
+        }
+        st.style.color = "var(--muted)";
+        st.textContent = "Probando...";
+        fetch(raw + "/bingo/cancionActual.json?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            st.style.color = "var(--green)";
+            st.textContent = "✓ Conexión correcta";
+          })
+          .catch(function (err) {
+            st.style.color = "var(--danger)";
+            st.textContent = "✕ Error (" + (err && err.message ? err.message : "red") + ")";
+          });
       });
       $("btn-close-settings").addEventListener("click", function () {
         $("modal-settings").classList.remove("open");
@@ -2828,10 +2910,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-save-settings").addEventListener("click", function () {
         var newSongs = clampInt($("input-total-songs").value, 1, 99, 20);
         var newCartones = clampInt($("input-total-cartones").value, 1, 99, 12);
+        var newFb = $("input-firebase-url").value.trim().replace(/\/+$/, "");
         var songsChanged = newSongs !== state.totalSongs;
 
         state.totalSongs = newSongs;
         state.totalCartones = newCartones;
+        state.firebaseUrl = newFb;
         if (state.lastCarton > newCartones) state.lastCarton = newCartones;
         if (songsChanged) {
           state.queue = [];
