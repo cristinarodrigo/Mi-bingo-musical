@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#07081f" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Bingo Musical — 80s a la Actualidad</title>
   <style>
     :root {
@@ -1431,10 +1434,11 @@
           </div>
         </div>
 
-        <div class="footer-links">
+        <div class="footer-links" style="flex-direction:column;align-items:center;gap:4px;">
           <button type="button" class="link-btn" id="btn-open-settings">
             <span>⚙</span><span>Ajustes</span>
           </button>
+          <span id="app-version-label" style="font-size:0.70rem;color:var(--muted);opacity:0.65;letter-spacing:0.06em;"></span>
         </div>
       </section>
 
@@ -1942,6 +1946,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "use strict";
 
       /* ==========================================================
+         VERSIÓN DE LA APLICACIÓN (anti-caché)
+         Incrementa esta constante en cada actualización para forzar
+         la descarga limpia de HTML, canciones y cartones.
+      ========================================================== */
+      var APP_VERSION = "2026.12.24-v1";
+
+      /* ==========================================================
          CONSTANTES Y ESTADO PERSISTENTE (localStorage, sin BD)
       ========================================================== */
       // Para sincronizar la canción actual en GitHub Pages entre todos los móviles,
@@ -2081,7 +2092,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       function getSongPath(n) {
-        return "Canciones/" + encodeURIComponent(getSongFilename(n));
+        return "Canciones/" + encodeURIComponent(getSongFilename(n)) + "?v=" + encodeURIComponent(APP_VERSION);
       }
 
       function getCartonFilename(n) {
@@ -2089,7 +2100,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       function getCartonPath(n) {
-        return "Cartones/" + encodeURIComponent(getCartonFilename(n));
+        return "Cartones/" + encodeURIComponent(getCartonFilename(n)) + "?v=" + encodeURIComponent(APP_VERSION);
       }
 
       // Algoritmo Fisher-Yates para barajar sin repetir ninguna canción
@@ -2149,10 +2160,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var u = new URL(base);
           u.searchParams.set("partida", gid);
           u.searchParams.set("carton", String(cartonNum));
+          u.searchParams.set("v", APP_VERSION);
           return u.toString();
         } catch (e) {
           var clean = base.split("?")[0];
-          return clean + "?partida=" + encodeURIComponent(gid) + "&carton=" + encodeURIComponent(String(cartonNum));
+          return clean + "?partida=" + encodeURIComponent(gid) + "&carton=" + encodeURIComponent(String(cartonNum)) + "&v=" + encodeURIComponent(APP_VERSION);
         }
       }
 
@@ -2163,10 +2175,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var u = new URL(base);
           u.searchParams.set("partida", gid);
           u.searchParams.set("cancion", String(songNum));
+          u.searchParams.set("v", APP_VERSION);
           return u.toString();
         } catch (e) {
           var clean = base.split("?")[0];
-          return clean + "?partida=" + encodeURIComponent(gid) + "&cancion=" + encodeURIComponent(String(songNum));
+          return clean + "?partida=" + encodeURIComponent(gid) + "&cancion=" + encodeURIComponent(String(songNum)) + "&v=" + encodeURIComponent(APP_VERSION);
         }
       }
 
@@ -4047,6 +4060,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* ==========================================================
          INICIALIZACIÓN
       ========================================================== */
+      var versionEl = $("app-version-label");
+      if (versionEl) versionEl.textContent = "v" + APP_VERSION;
+
       var reqParams = getRequestedParamsFromUrl();
       if (reqParams.carton !== null || reqParams.cancion !== null || reqParams.partida) {
         var reqGameId = reqParams.partida;
