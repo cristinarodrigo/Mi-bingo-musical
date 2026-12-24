@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07081f" />
+  <title>Bingo Musical — 80s a la Actualidad</title>
+  <style>
+    :root {
+      --bg-deep: #06071c;
+      --bg-mid: #0e0b35;
+      --surface: rgba(13, 16, 48, 0.86);
+      --surface-strong: rgba(16, 20, 62, 0.94);
+      --cyan: #00f3ff;
+      --cyan-soft: rgba(0, 243, 255, 0.16);
+      --pink: #ff2a9d;
+      --pink-soft: rgba(255, 42, 157, 0.18);
+      --purple: #b44cff;
+      --gold: #ffd60a;
+      --green: #38f29c;
+      --danger: #ff5c7c;
+      --text: #f5f7ff;
+      --muted: #a6b1d8;
+      --border: rgba(0, 243, 255, 0.35);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow-cyan: 0 0 22px rgba(0, 243, 255, 0.28);
+      --shadow-pink: 0 0 24px rgba(255, 42, 157, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg-deep);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 42, 157, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(0, 243, 255, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(180, 76, 255, 0.20), transparent 48%),
+        linear-gradient(180deg, #05061a 0%, #0b0930 60%, #100836 100%);
+      background-attachment: fixed;
+    }
+
+    /* Fondo retro rejilla perspectiva */
+    .bg-grid {
+      position: fixed;
+      inset: auto 0 0 0;
+      height: 36vh;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 157, 0.20) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 243, 255, 0.20) 1px, transparent 1px);
+      background-size: 46px 34px;
+      transform: perspective(260px) rotateX(62deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 90%);
+    }
+
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .decor-item {
+      position: absolute;
+      opacity: 0.26;
+      filter: drop-shadow(0 0 8px currentColor);
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    .decor-item.d1 { top: 6%; left: 5%; color: var(--cyan); animation-delay: 0s; }
+    .decor-item.d2 { top: 10%; right: 6%; color: var(--pink); animation-delay: 1.8s; }
+    .decor-item.d3 { bottom: 24%; left: 4%; color: var(--gold); animation-delay: 3.1s; }
+    .decor-item.d4 { bottom: 18%; right: 5%; color: var(--cyan); animation-delay: 4.2s; }
+    .decor-item.d5 { top: 46%; right: 2%; color: var(--purple); animation-delay: 2.3s; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    /* Contenedor principal */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 20px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 28px rgba(0, 243, 255, 0.16),
+        0 18px 46px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--purple), var(--gold), var(--cyan));
+      opacity: 0.9;
+    }
+
+    .view {
+      display: none;
+      animation: fadeInUp 0.28s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Encabezados */
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(2rem, 8.5vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow:
+        0 0 10px rgba(0, 243, 255, 0.75),
+        0 0 26px rgba(0, 243, 255, 0.35);
+    }
+
+    .neon-sign {
+      display: inline-block;
+      margin: 14px auto 8px;
+      padding: 8px 24px 6px;
+      border-radius: 16px;
+      border: 2.5px solid var(--gold);
+      background: rgba(12, 10, 42, 0.85);
+      box-shadow:
+        0 0 14px rgba(255, 214, 10, 0.45),
+        0 0 28px rgba(255, 42, 157, 0.35),
+        inset 0 0 14px rgba(255, 42, 157, 0.22);
+      transform: rotate(-3deg);
+    }
+
+    .neon-sign span {
+      display: block;
+      font-size: clamp(2.1rem, 9vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      background: linear-gradient(135deg, #28f4ff 0%, #ff47c2 55%, #b44cff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 10px rgba(255, 42, 157, 0.45));
+    }
+
+    .brand-sub {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.55);
+      text-transform: uppercase;
+    }
+
+    /* Pills de estado */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 20px 0 22px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 243, 255, 0.22);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-pill.pink {
+      border-color: rgba(255, 42, 157, 0.28);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    .stat-pill.pink .stat-value {
+      color: #ff69c1;
+    }
+
+    /* Botones */
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff 0%, #7d4cff 52%, #ff2a9d 100%);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.35), 0 8px 20px rgba(255, 42, 157, 0.25);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      font-size: 1.08rem;
+      min-height: 60px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.55), 0 8px 26px rgba(255, 42, 157, 0.40);
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ff2a9d 0%, #b44cff 100%);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 42, 157, 0.32);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--cyan);
+      border: 1.5px solid rgba(0, 243, 255, 0.55);
+      box-shadow: inset 0 0 14px rgba(0, 243, 255, 0.08);
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      background: rgba(0, 243, 255, 0.22);
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.28);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      min-height: 46px;
+      font-size: 0.92rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger {
+      background: rgba(255, 92, 124, 0.14);
+      color: #ff9ab0;
+      border: 1px solid rgba(255, 92, 124, 0.48);
+      min-height: 44px;
+      font-size: 0.88rem;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(255, 92, 124, 0.26);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .link-btn:hover {
+      color: var(--cyan);
+      background: rgba(0, 243, 255, 0.08);
+    }
+
+    /* Barra superior en juego */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-meta strong {
+      color: var(--cyan);
+      font-size: 0.94rem;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.6);
+      transition: width 0.35s ease;
+    }
+
+    /* Tarjeta de canción actual */
+    .song-stage {
+      text-align: center;
+      padding: 20px 16px 18px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.16), transparent 60%),
+        rgba(7, 9, 32, 0.78);
+      border: 1.5px solid rgba(0, 243, 255, 0.30);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .song-stage.playing {
+      border-color: rgba(255, 42, 157, 0.65);
+      box-shadow: 0 0 26px rgba(255, 42, 157, 0.24), inset 0 0 24px rgba(0, 243, 255, 0.08);
+    }
+
+    .song-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .song-stage.playing .song-badge {
+      background: rgba(255, 42, 157, 0.18);
+      color: #ff85cb;
+      border-color: rgba(255, 42, 157, 0.55);
+    }
+
+    .song-number-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 4px 0 8px;
+    }
+
+    .song-number {
+      font-size: clamp(3.8rem, 18vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #ffffff 0%, #74f8ff 60%, #ff57b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 243, 255, 0.45));
+      min-width: 1.5ch;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .song-number.rolling {
+      animation: pulseRoll 0.12s linear infinite;
+    }
+
+    @keyframes pulseRoll {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(0, 243, 255, 0.6)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 26px rgba(255, 42, 157, 0.8)); }
+    }
+
+    /* Ecualizador animado */
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 28px;
+      margin: 4px auto 14px;
+    }
+
+    .eq span {
+      width: 5px;
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--pink));
+      transition: height 0.2s ease;
+    }
+
+    .song-stage.playing .eq span:nth-child(1) { animation: eqBounce 0.72s ease-in-out infinite 0.05s; }
+    .song-stage.playing .eq span:nth-child(2) { animation: eqBounce 0.56s ease-in-out infinite 0.18s; }
+    .song-stage.playing .eq span:nth-child(3) { animation: eqBounce 0.80s ease-in-out infinite 0.00s; }
+    .song-stage.playing .eq span:nth-child(4) { animation: eqBounce 0.62s ease-in-out infinite 0.24s; }
+    .song-stage.playing .eq span:nth-child(5) { animation: eqBounce 0.74s ease-in-out infinite 0.12s; }
+    .song-stage.playing .eq span:nth-child(6) { animation: eqBounce 0.58s ease-in-out infinite 0.30s; }
+    .song-stage.playing .eq span:nth-child(7) { animation: eqBounce 0.70s ease-in-out infinite 0.08s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 28px; }
+    }
+
+    .play-btn {
+      width: 100%;
+      min-height: 62px;
+      border-radius: 18px;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.22), rgba(180, 76, 255, 0.22));
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .song-stage.playing .play-btn {
+      border-color: var(--pink);
+      background: linear-gradient(135deg, rgba(255, 42, 157, 0.32), rgba(180, 76, 255, 0.28));
+      box-shadow: 0 0 24px rgba(255, 42, 157, 0.42);
+    }
+
+    /* Barra de audio */
+    .audio-seek-wrap {
+      margin-top: 14px;
+    }
+
+    .audio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .audio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      border: 2px solid #0b0c2a;
+      cursor: pointer;
+    }
+
+    .audio-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      border: 2px solid #0b0c2a;
+      cursor: pointer;
+    }
+
+    .audio-times {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .audio-filename {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    /* Alertas */
+    .alert {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      text-align: left;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+
+    .alert-warn {
+      background: rgba(255, 214, 10, 0.12);
+      border: 1px solid rgba(255, 214, 10, 0.45);
+      color: #ffe97a;
+    }
+
+    .alert-error {
+      background: rgba(255, 92, 124, 0.14);
+      border: 1px solid rgba(255, 92, 124, 0.48);
+      color: #ffb0c1;
+    }
+
+    .alert-info {
+      background: rgba(0, 243, 255, 0.10);
+      border: 1px solid rgba(0, 243, 255, 0.38);
+      color: #aef9ff;
+    }
+
+    .alert-ok {
+      background: rgba(56, 242, 156, 0.12);
+      border: 1px solid rgba(56, 242, 156, 0.42);
+      color: #a4f8cf;
+    }
+
+    /* Historial desplegable */
+    .history-panel {
+      margin-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 12px;
+    }
+
+    .history-toggle {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-content {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .history-content.open {
+      display: block;
+    }
+
+    .history-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+    }
+
+    .chip {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .chip.played {
+      background: rgba(0, 243, 255, 0.14);
+      border-color: rgba(0, 243, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .chip.current {
+      background: linear-gradient(135deg, rgba(255, 42, 157, 0.45), rgba(180, 76, 255, 0.45));
+      border-color: var(--pink);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255, 42, 157, 0.45);
+    }
+
+    .chip.assigned {
+      background: rgba(255, 42, 157, 0.22);
+      border-color: rgba(255, 42, 157, 0.6);
+      color: #ff99d6;
+    }
+
+    .chip.selected {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #06071c;
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.65);
+    }
+
+    .chip:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Pantalla fin de juego */
+    .finish-hero {
+      text-align: center;
+      padding: 12px 0 18px;
+    }
+
+    .finish-icon {
+      font-size: 3.2rem;
+      margin-bottom: 6px;
+      display: block;
+      filter: drop-shadow(0 0 14px rgba(255, 214, 10, 0.55));
+    }
+
+    .finish-title {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .finish-sub {
+      color: var(--muted);
+      margin: 8px 0 0;
+      font-size: 0.94rem;
+    }
+
+    /* Vista Jugador */
+    .player-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .role-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(255, 214, 10, 0.5);
+      background: rgba(255, 214, 10, 0.10);
+      margin-bottom: 8px;
+    }
+
+    .player-title {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 16px rgba(0, 243, 255, 0.55);
+    }
+
+    .carton-frame {
+      background: rgba(5, 6, 26, 0.8);
+      border: 2px solid var(--cyan);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(0, 243, 255, 0.25);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .carton-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+    }
+
+    .carton-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 10px 0 0;
+      line-height: 1.4;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 4, 18, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface-strong);
+      border: 1.5px solid rgba(0, 243, 255, 0.45);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 0 36px rgba(0, 243, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.7);
+      position: relative;
+      animation: fadeInUp 0.2s ease-out;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .icon-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      margin: 12px auto;
+      width: fit-content;
+      max-width: 100%;
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.35);
+      text-align: center;
+    }
+
+    .qr-box svg {
+      display: block;
+      width: min(230px, 66vw);
+      height: min(230px, 66vw);
+      margin: 0 auto;
+    }
+
+    .qr-caption {
+      text-align: center;
+      margin: 4px 0 12px;
+    }
+
+    .qr-carton-num {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 243, 255, 0.5);
+    }
+
+    .qr-url-preview {
+      font-size: 0.72rem;
+      color: var(--muted);
+      word-break: break-all;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Barra compacta de audio en vista jugador */
+    .player-audio-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(7, 9, 32, 0.78);
+      border: 1px solid rgba(255, 42, 157, 0.38);
+      box-shadow: inset 0 0 14px rgba(255, 42, 157, 0.08);
+    }
+
+    .player-audio-bar.open {
+      display: block;
+    }
+
+    .player-audio-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .player-song-label {
+      font-weight: 800;
+      color: #ff85cb;
+    }
+
+    .field {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(5, 7, 28, 0.8);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.2);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 14px 0;
+    }
+
+    .details-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .details-box summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .details-box[open] summary {
+      margin-bottom: 10px;
+      color: var(--cyan);
+    }
+
+    /* Confirmación inline */
+    .confirm-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 92, 124, 0.14);
+      border: 1px solid rgba(255, 92, 124, 0.45);
+      text-align: center;
+    }
+
+    .confirm-bar.open {
+      display: block;
+    }
+
+    .confirm-bar p {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: #ffd0da;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* Lightbox de zoom de cartón */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 94dvh;
+      border-radius: 10px;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      background: rgba(6, 7, 28, 0.9);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: max(16px, env(safe-area-inset-top));
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(11, 14, 44, 0.96);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (min-width: 560px) {
+      .card { padding: 30px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-decor" aria-hidden="true">
+    <!-- Triángulo neón -->
+    <svg class="decor-item d1" width="52" height="52" viewBox="0 0 60 60" fill="none">
+      <polygon points="30,6 54,50 6,50" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+    <!-- Rayo -->
+    <svg class="decor-item d2" width="46" height="46" viewBox="0 0 60 60" fill="none">
+      <polygon points="34,4 12,34 28,34 24,56 48,26 32,26" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+    <!-- Estrella -->
+    <svg class="decor-item d3" width="40" height="40" viewBox="0 0 60 60" fill="none">
+      <polygon points="30,5 37,22 55,23 41,35 45,53 30,43 15,53 19,35 5,23 23,22" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+    <!-- Nota musical -->
+    <svg class="decor-item d4" width="46" height="46" viewBox="0 0 60 60" fill="none">
+      <path d="M22 44V14l24-6v30" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="44" r="6" stroke="currentColor" stroke-width="3.2"/>
+      <circle cx="40" cy="38" r="6" stroke="currentColor" stroke-width="3.2"/>
+    </svg>
+    <!-- Cassette minimalista -->
+    <svg class="decor-item d5" width="58" height="42" viewBox="0 0 70 50" fill="none">
+      <rect x="4" y="6" width="62" height="38" rx="5" stroke="currentColor" stroke-width="3"/>
+      <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-width="2.6"/>
+      <circle cx="46" cy="24" r="6" stroke="currentColor" stroke-width="2.6"/>
+      <line x1="16" y1="38" x2="54" y2="38" stroke="currentColor" stroke-width="2.6"/>
+    </svg>
+  </div>
+
+  <main class="app-shell">
+    <div class="card">
+
+      <!-- =====================================
+           VISTA 1: INICIO (ADMINISTRADOR)
+      ====================================== -->
+      <section id="view-home" class="view active" aria-label="Pantalla principal">
+        <div class="brand">
+          <h1 class="brand-title">BINGO MUSICAL</h1>
+          <div class="neon-sign"><span>80s</span></div>
+          <p class="brand-sub">A la actualidad</p>
+        </div>
+
+        <div class="stats-row">
+          <button type="button" class="stat-pill" id="pill-open-settings" style="cursor:pointer;font-family:inherit;" title="Cambiar número de canciones">
+            <span class="stat-label">Canciones</span>
+            <span class="stat-value" id="home-total-songs">20</span>
+          </button>
+          <button type="button" class="stat-pill pink" id="pill-open-qr-status" style="cursor:pointer;font-family:inherit;" title="Ver estado de cartones sin generar uno nuevo">
+            <span class="stat-label">Cartones QR</span>
+            <span class="stat-value" id="home-assigned-cartones">0 / 12</span>
+          </button>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="btn-start-game">
+            <span>▶</span>
+            <span>Iniciar Juego</span>
+          </button>
+
+          <button type="button" class="btn btn-cyan" id="btn-resume-game" style="display:none;">
+            <span>↻</span>
+            <span id="btn-resume-text">Continuar partida</span>
+          </button>
+
+          <button type="button" class="btn btn-pink" id="btn-open-qr">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2v1h-2zM20 14h1v3h-1z"/>
+            </svg>
+            <span>Generar QR de Cartón</span>
+          </button>
+        </div>
+
+        <div class="confirm-bar" id="confirm-new-game">
+          <p>Hay una partida en curso. ¿Empezar una nueva y mezclar todas las canciones desde cero?</p>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-new-game">Sí, empezar de nuevo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-new-game">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <button type="button" class="link-btn" id="btn-open-settings">
+            <span>⚙</span><span>Ajustes</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           VISTA 2: JUEGO (ADMINISTRADOR)
+      ====================================== -->
+      <section id="view-game" class="view" aria-label="Pantalla de juego">
+        <div class="top-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back-home">
+            <span>←</span><span>Volver al inicio</span>
+          </button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-cyan btn-sm" id="btn-game-share-song" title="Compartir QR de la canción actual para los jugadores">
+              <span>🎧 QR</span>
+            </button>
+            <button type="button" class="btn btn-pink btn-sm" id="btn-game-qr" title="Generar QR de cartón">
+              <span>QR Cartón</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>Progreso de la partida</span>
+            <strong id="game-progress-text">Canción 1 de 20</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="game-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="song-stage" id="song-stage">
+          <div class="song-badge" id="song-badge">Canción seleccionada</div>
+
+          <div class="song-number-wrap">
+            <div class="song-number" id="song-number">--</div>
+          </div>
+
+          <div class="eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <button type="button" class="play-btn" id="btn-play-toggle">
+            <span id="play-icon">▶</span>
+            <span id="play-label">Reproducir</span>
+          </button>
+
+          <div class="audio-seek-wrap">
+            <input type="range" class="audio-range" id="audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la canción" />
+            <div class="audio-times">
+              <span id="audio-current-time">0:00</span>
+              <button type="button" class="link-btn" id="btn-replay" style="padding:2px 6px;font-size:0.78rem;">↺ Repetir</button>
+              <span id="audio-duration">0:00</span>
+            </div>
+          </div>
+
+          <div class="audio-filename" id="audio-filename">Canciones/Cancion 1.m4a</div>
+
+          <div class="alert alert-warn" id="audio-error-alert" role="alert"></div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="btn-next-song">
+            <span id="next-song-label">Siguiente canción</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <div class="history-panel">
+          <button type="button" class="history-toggle" id="btn-toggle-history" aria-expanded="false">
+            <span id="history-toggle-label">Historial de canciones (1/20)</span>
+            <span id="history-chevron">▼</span>
+          </button>
+          <div class="history-content" id="history-content">
+            <p class="history-hint">Toca un número que ya haya salido para volver a reproducirlo (ideal para comprobar un Bingo).</p>
+            <div class="chips-grid" id="history-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           VISTA 3: FIN DE PARTIDA
+      ====================================== -->
+      <section id="view-finished" class="view" aria-label="Fin de partida">
+        <div class="finish-hero">
+          <span class="finish-icon">🎉</span>
+          <h2 class="finish-title">¡Fin del Bingo!</h2>
+          <p class="finish-sub" id="finish-summary">Han sonado las 20 canciones sin repetir ninguna.</p>
+        </div>
+
+        <p class="history-hint">Orden en que han salido (toca cualquiera para reproducir):</p>
+        <div class="chips-grid" id="finish-grid" style="margin-bottom:22px;"></div>
+
+        <div class="alert alert-info" id="finish-audio-box" style="margin-bottom:16px;text-align:center;">
+          <div id="finish-audio-label" style="font-weight:800;margin-bottom:8px;"></div>
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-finish-stop">■ Detener audio</button>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="btn-restart-from-finish">
+            <span>▶</span><span>Iniciar nuevo juego</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-home-from-finish">
+            <span>←</span><span>Volver al inicio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           VISTA 4: JUGADOR (vía QR ?carton=N)
+      ====================================== -->
+      <section id="view-player" class="view" aria-label="Cartón de jugador">
+        <div class="player-header">
+          <span class="role-pill">Jugador · Bingo Musical</span>
+          <h2 class="player-title" id="player-title">Tu Cartón #1</h2>
+        </div>
+
+        <div class="carton-frame" id="player-carton-frame">
+          <img id="player-carton-img" src="" alt="Cartón de bingo musical" />
+        </div>
+
+        <div class="alert alert-error" id="player-error-alert" role="alert"></div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-pink" id="btn-player-play-current">
+            <span id="player-play-icon">▶</span>
+            <span id="player-play-label">Reproducir canción actual</span>
+          </button>
+
+          <div class="player-audio-bar" id="player-audio-bar">
+            <div class="player-audio-top">
+              <span class="player-song-label" id="player-song-label">Canción #1</span>
+              <button type="button" class="link-btn" id="btn-player-change-song" style="padding:2px 8px;font-size:0.78rem;color:var(--cyan);">Cambiar nº</button>
+            </div>
+            <input type="range" class="audio-range" id="player-audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la canción actual" />
+            <div class="audio-times">
+              <span id="player-audio-time">0:00</span>
+              <span id="player-audio-duration">0:00</span>
+            </div>
+          </div>
+
+          <div class="alert alert-warn" id="player-audio-error" role="alert" style="margin-top:0;"></div>
+
+          <button type="button" class="btn btn-primary" id="btn-download-carton">
+            <span>⬇</span>
+            <span id="btn-download-label">Descargar Cartón</span>
+          </button>
+        </div>
+
+        <p class="carton-hint">
+          Toca la imagen para ampliarla. Si en tu móvil no se descarga al pulsar el botón, mantén pulsada la imagen y elige <strong>«Descargar imagen»</strong> o <strong>«Guardar imagen»</strong>.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Elemento de audio global (compatible Android Chrome) -->
+  <audio id="audio-player" preload="auto" playsinline></audio>
+
+  <!-- =====================================
+       MODAL: GENERAR QR DE CARTONES
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-qr" role="dialog" aria-modal="true" aria-labelledby="modal-qr-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-qr-title">QR de Cartones</h3>
+        <button type="button" class="icon-close" id="btn-close-qr" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="alert alert-warn" id="qr-file-warning">
+        <strong>Estás abriendo el archivo en local (file://).</strong> Para que otros móviles puedan leer el QR y descargar su cartón, publica la carpeta en un servidor web (por ejemplo GitHub Pages, Netlify o Vercel) o indica abajo la dirección web.
+      </div>
+
+      <div class="qr-caption">
+        <div class="qr-carton-num" id="qr-carton-title">Cartón 1</div>
+        <div style="font-size:0.84rem;color:var(--muted);" id="qr-carton-subtitle">Asignados: 1 de 12 · Quedan 11 disponibles</div>
+      </div>
+
+      <div class="qr-box" id="qr-code-container" aria-label="Código QR del cartón"></div>
+
+      <div class="qr-url-preview" id="qr-url-preview"></div>
+
+      <div class="btn-stack" style="gap:10px;">
+        <button type="button" class="btn btn-primary" id="btn-next-qr" style="min-height:52px;font-size:0.98rem;">
+          <span>Siguiente QR (Cartón 2)</span>
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-copy-qr-url" style="flex:1;">Copiar enlace</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-done-qr" style="flex:1;">Cerrar</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div style="text-align:center;margin-bottom:8px;">
+        <span style="font-size:0.76rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);">
+          Estado de cartones (toca uno asignado para repetir su QR)
+        </span>
+      </div>
+      <div class="chips-grid" id="qr-cartones-grid"></div>
+
+      <details class="details-box" id="qr-advanced-details">
+        <summary>Opciones de enlace y reinicio de cartones</summary>
+
+        <div class="field">
+          <label for="input-base-url">URL base de la aplicación</label>
+          <input type="url" class="input" id="input-base-url" placeholder="https://tu-usuario.github.io/bingo/" />
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">
+            Cada jugador recibe un enlace único <code>?carton=1</code> … <code>?carton=12</code> para que no se repitan sin necesitar base de datos.
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-cyan btn-sm" id="btn-save-base-url" style="width:100%;margin-bottom:10px;">Guardar URL base</button>
+
+        <button type="button" class="btn btn-danger" id="btn-reset-cartones-ask" style="width:100%;">Reiniciar cartones (volver al 1)</button>
+
+        <div class="confirm-bar" id="confirm-reset-cartones">
+          <p>Se borrará el contador de cartones asignados y el próximo QR volverá a ser el <strong>Cartón 1</strong>.</p>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-danger btn-sm" id="btn-reset-cartones-confirm">Sí, reiniciar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-cartones-cancel">Cancelar</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL: AJUSTES
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-settings-title">Ajustes del juego</h3>
+        <button type="button" class="icon-close" id="btn-close-settings" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="input-total-songs">Total de canciones</label>
+        <input type="number" class="input" id="input-total-songs" min="1" max="99" value="20" />
+        <div class="preset-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="preset-songs-5" style="flex:1;">5 (muestra actual)</button>
+          <button type="button" class="btn btn-cyan btn-sm" id="preset-songs-20" style="flex:1;">20 (juego completo)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-total-cartones">Total de cartones</label>
+        <input type="number" class="input" id="input-total-cartones" min="1" max="99" value="12" />
+      </div>
+
+      <div class="alert alert-info show" style="font-size:0.78rem;margin-bottom:14px;">
+        <strong>Rutas esperadas:</strong><br />
+        • Audio: <code>Canciones/Cancion 1.m4a</code> … <code>Cancion 20.m4a</code><br />
+        • Cartones: <code>Cartones/Carton 1.jpeg</code> … <code>Carton 12.jpeg</code>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-save-settings" style="min-height:48px;font-size:0.96rem;margin-bottom:10px;">Guardar ajustes</button>
+
+      <hr class="divider" />
+
+      <div class="btn-stack" style="gap:8px;">
+        <button type="button" class="btn btn-ghost" id="btn-settings-reset-game">Reiniciar partida actual</button>
+        <button type="button" class="btn btn-danger" id="btn-settings-reset-all-ask">Borrar todos los datos guardados</button>
+      </div>
+
+      <div class="confirm-bar" id="confirm-reset-all">
+        <p>Se reiniciará la partida, el contador de cartones y los ajustes.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-danger btn-sm" id="btn-settings-reset-all-confirm">Sí, borrar todo</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-settings-reset-all-cancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL: COMPARTIR CANCIÓN ACTUAL (QR)
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-song-qr" role="dialog" aria-modal="true" aria-labelledby="modal-song-qr-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-song-qr-title">Compartir Canción</h3>
+        <button type="button" class="icon-close" id="btn-close-song-qr" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="qr-caption">
+        <div class="qr-carton-num" id="song-qr-num">Canción 1</div>
+        <div style="font-size:0.82rem;color:var(--muted);">
+          Los jugadores pueden escanear este QR (o abrir el enlace) para escuchar esta canción en su móvil sin perder su cartón.
+        </div>
+      </div>
+
+      <div class="qr-box" id="song-qr-container" aria-label="Código QR de la canción actual"></div>
+
+      <div class="qr-url-preview" id="song-qr-url"></div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-cyan btn-sm" id="btn-copy-song-qr-url" style="flex:1;">Copiar enlace</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-done-song-qr" style="flex:1;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL: ELEGIR CANCIÓN (ROL JUGADOR)
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-player-song" role="dialog" aria-modal="true" aria-labelledby="modal-player-song-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-player-song-title">¿Qué canción está sonando?</h3>
+        <button type="button" class="icon-close" id="btn-close-player-song" aria-label="Cerrar">✕</button>
+      </div>
+
+      <p style="font-size:0.84rem;color:var(--muted);margin:0 0 14px;line-height:1.45;">
+        Al no haber servidor ni base de datos, tu móvil no recibe el cambio automáticamente. Toca el número que diga el organizador (o escanea el QR de la canción):
+      </p>
+
+      <div class="chips-grid" id="player-song-grid" style="margin-bottom:14px;"></div>
+
+      <button type="button" class="btn btn-ghost" id="btn-cancel-player-song">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Lightbox de cartón -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada del cartón">
+    <button type="button" class="lightbox-close" id="btn-close-lightbox" aria-label="Cerrar zoom">✕</button>
+    <img id="lightbox-img" src="" alt="Cartón ampliado" />
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Librería QR integrada (qrcode-generator v1.4.4, MIT) — funciona 100% sin internet -->
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================
+         CONSTANTES Y ESTADO PERSISTENTE (localStorage, sin BD)
+      ========================================================== */
+      var STORAGE_KEY = "bingo_musical_state_v1";
+      var PLAYER_STORAGE_KEY = "bingo_musical_player_carton_v1";
+
+      var DEFAULT_STATE = {
+        totalSongs: 20,
+        totalCartones: 12,
+        lastCarton: 0,
+        baseUrl: "",
+        queue: [],       // Array barajado de números 1..totalSongs
+        currentIndex: -1 // Índice actual en queue (-1 = sin partida)
+      };
+
+      var state = loadState();
+      var currentDisplayedSong = null;
+      var activeQrCarton = null;
+      var isRolling = false;
+      var toastTimer = null;
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, DEFAULT_STATE);
+          var parsed = JSON.parse(raw);
+          return {
+            totalSongs: clampInt(parsed.totalSongs, 1, 99, 20),
+            totalCartones: clampInt(parsed.totalCartones, 1, 99, 12),
+            lastCarton: clampInt(parsed.lastCarton, 0, 99, 0),
+            baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl.trim() : "",
+            queue: Array.isArray(parsed.queue) ? parsed.queue : [],
+            currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : -1
+          };
+        } catch (e) {
+          return Object.assign({}, DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignorar si el navegador bloquea localStorage (ej. modo privado muy estricto)
+        }
+      }
+
+      function clampInt(val, min, max, fallback) {
+        var n = parseInt(val, 10);
+        if (isNaN(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      /* ==========================================================
+         REFERENCIAS DOM
+      ========================================================== */
+      var $ = function (id) { return document.getElementById(id); };
+
+      var views = {
+        home: $("view-home"),
+        game: $("view-game"),
+        finished: $("view-finished"),
+        player: $("view-player")
+      };
+
+      var audio = $("audio-player");
+
+      /* ==========================================================
+         UTILIDADES
+      ========================================================== */
+      function showView(name) {
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle("active", k === name);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function showToast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2600);
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        var total = Math.floor(sec);
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      function getSongFilename(n) {
+        return "Cancion " + n + ".m4a";
+      }
+
+      function getSongPath(n) {
+        return "Canciones/" + encodeURIComponent(getSongFilename(n));
+      }
+
+      function getCartonFilename(n) {
+        return "Carton " + n + ".jpeg";
+      }
+
+      function getCartonPath(n) {
+        return "Cartones/" + encodeURIComponent(getCartonFilename(n));
+      }
+
+      // Algoritmo Fisher-Yates para barajar sin repetir ninguna canción
+      function buildShuffledQueue(total) {
+        var arr = [];
+        for (var i = 1; i <= total; i++) arr.push(i);
+        for (var j = arr.length - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var tmp = arr[j];
+          arr[j] = arr[k];
+          arr[k] = tmp;
+        }
+        return arr;
+      }
+
+      function getDefaultBaseUrl() {
+        if (state.baseUrl) return state.baseUrl;
+        var loc = window.location;
+        return loc.href.split("#")[0].split("?")[0];
+      }
+
+      function buildCartonUrl(cartonNum) {
+        var base = getDefaultBaseUrl();
+        try {
+          var u = new URL(base);
+          u.searchParams.set("carton", String(cartonNum));
+          return u.toString();
+        } catch (e) {
+          var clean = base.split("?")[0];
+          return clean + "?carton=" + encodeURIComponent(String(cartonNum));
+        }
+      }
+
+      function buildSongUrl(songNum) {
+        var base = getDefaultBaseUrl();
+        try {
+          var u = new URL(base);
+          u.searchParams.set("cancion", String(songNum));
+          return u.toString();
+        } catch (e) {
+          var clean = base.split("?")[0];
+          return clean + "?cancion=" + encodeURIComponent(String(songNum));
+        }
+      }
+
+      /* ==========================================================
+         DETECCIÓN DE MODO JUGADOR (?carton=N / ?cancion=M)
+      ========================================================== */
+      var PLAYER_SONG_KEY = "bingo_musical_player_song_v1";
+      var playerSelectedSong = null;
+      var playerManualSong = null;
+
+      function getRequestedParamsFromUrl() {
+        var result = { carton: null, cancion: null };
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var rawCarton = params.get("carton");
+          var rawSong = params.get("cancion");
+          if (window.location.hash) {
+            if (rawCarton === null) {
+              var hmC = window.location.hash.match(/carton=(\d+)/i);
+              if (hmC) rawCarton = hmC[1];
+            }
+            if (rawSong === null) {
+              var hmS = window.location.hash.match(/cancion=(\d+)/i);
+              if (hmS) rawSong = hmS[1];
+            }
+          }
+          if (rawCarton !== null) {
+            var cn = parseInt(rawCarton, 10);
+            result.carton = isNaN(cn) ? -1 : cn;
+          }
+          if (rawSong !== null) {
+            var sn = parseInt(rawSong, 10);
+            result.cancion = isNaN(sn) ? -1 : sn;
+          }
+        } catch (e) {}
+        return result;
+      }
+
+      function loadSavedPlayerCarton() {
+        try {
+          var raw = localStorage.getItem(PLAYER_STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return parsed && Number.isInteger(parsed.carton) ? parsed.carton : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadSavedPlayerSong() {
+        try {
+          var raw = localStorage.getItem(PLAYER_SONG_KEY);
+          if (!raw) return null;
+          var n = parseInt(raw, 10);
+          return isNaN(n) || n < 1 ? null : n;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function savePlayerSong(songNum) {
+        playerSelectedSong = songNum;
+        try {
+          localStorage.setItem(PLAYER_SONG_KEY, String(songNum));
+        } catch (e) {}
+      }
+
+      function resolvePlayerCurrentSong() {
+        // Fuente única de verdad del jugador: únicamente la canción obtenida desde config.json
+        // (o elegida manualmente desde el selector de respaldo si no hay servidor).
+        if (playerManualSong !== null && playerManualSong >= 1 && playerManualSong <= state.totalSongs) {
+          return playerManualSong;
+        }
+        return null;
+      }
+
+      function updatePlayerSongUI(songNum) {
+        var bar = $("player-audio-bar");
+        if (songNum !== null && songNum >= 1) {
+          $("player-song-label").textContent = "Canción #" + songNum;
+          $("player-play-label").textContent =
+            !audio.paused && currentDisplayedSong === songNum
+              ? "Pausar canción #" + songNum
+              : "Reproducir canción actual (#" + songNum + ")";
+          bar.classList.add("open");
+        } else {
+          $("player-play-label").textContent = "Reproducir canción actual";
+          bar.classList.remove("open");
+        }
+      }
+
+      function openPlayerSongPicker() {
+        var grid = $("player-song-grid");
+        grid.innerHTML = "";
+        var active = resolvePlayerCurrentSong();
+        for (var n = 1; n <= state.totalSongs; n++) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.textContent = String(n);
+          if (n === active) chip.classList.add("selected");
+          (function (songNum) {
+            chip.addEventListener("click", function () {
+              $("modal-player-song").classList.remove("open");
+              playerManualSong = songNum;
+              savePlayerSong(songNum);
+              playPlayerSong(songNum);
+            });
+          })(n);
+          grid.appendChild(chip);
+        }
+        $("modal-player-song").classList.add("open");
+      }
+
+      function playPlayerSong(songNum) {
+        if (!songNum || songNum < 1) {
+          openPlayerSongPicker();
+          return;
+        }
+        savePlayerSong(songNum);
+        clearAudioError();
+        updatePlayerSongUI(songNum);
+
+        // Si ya está cargada esta canción y no hubo error, alternar play/pause
+        if (currentDisplayedSong === songNum && audio.getAttribute("src") && !audio.error) {
+          if (!audio.paused) {
+            wantAutoPlayAfterRepair = false;
+            audio.pause();
+            return;
+          }
+          wantAutoPlayAfterRepair = true;
+          var pSame = audio.play();
+          if (pSame && typeof pSame.catch === "function") {
+            pSame.catch(function (err) {
+              if (audio.error || (err && err.name === "AbortError")) return;
+              $("player-audio-error").textContent = "Pulsa de nuevo en Reproducir para escuchar la canción.";
+              $("player-audio-error").classList.add("show");
+            });
+          }
+          return;
+        }
+
+        // Cargar nueva canción y reproducir
+        loadSongIntoAudio(songNum);
+        $("player-audio-seek").value = 0;
+        $("player-audio-time").textContent = "0:00";
+        $("player-audio-duration").textContent = "0:00";
+        wantAutoPlayAfterRepair = true;
+        var p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function (err) {
+            if (audio.error || (err && err.name === "AbortError")) return;
+            $("player-audio-error").textContent = "Pulsa de nuevo en Reproducir para iniciar el audio.";
+            $("player-audio-error").classList.add("show");
+          });
+        }
+      }
+
+      /* ==========================================================
+         SINCRONIZACIÓN CON config.json (canción actual del anfitrión)
+      ========================================================== */
+      var CONFIG_FILE = "config.json";
+      var CONFIG_API = "/api/config";
+
+      function syncConfigSong(songNum) {
+        if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
+          return Promise.resolve(false);
+        }
+        var payload = {
+          cancionActual: (songNum !== null && songNum >= 1) ? songNum : null
+        };
+        return fetch(CONFIG_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          cache: "no-store"
+        }).then(function (res) {
+          return res.ok;
+        }).catch(function () {
+          return false;
+        });
+      }
+
+      function fetchCurrentSongFromConfig() {
+        if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
+          return Promise.resolve({ ok: false, cancion: null });
+        }
+        return fetch(CONFIG_FILE + "?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var val = data ? data.cancionActual : null;
+            if (val === null || val === undefined || String(val).trim() === "") {
+              return { ok: true, cancion: null };
+            }
+            var n = parseInt(val, 10);
+            return { ok: true, cancion: (!isNaN(n) && n >= 1) ? n : null };
+          })
+          .catch(function () {
+            return { ok: false, cancion: null };
+          });
+      }
+
+      function renderPlayerView(cartonNum, songFromUrl) {
+        showView("player");
+        var img = $("player-carton-img");
+        var err = $("player-error-alert");
+        var frame = $("player-carton-frame");
+        var dlBtn = $("btn-download-carton");
+
+        // Siempre empezar sin ninguna canción visible hasta consultar config.json
+        stopAudio();
+        currentDisplayedSong = null;
+        playerManualSong = null;
+        playerSelectedSong = null;
+        updatePlayerSongUI(null);
+        $("player-audio-error").classList.remove("show");
+
+        // Consultar SIEMPRE config.json al abrir la pantalla del jugador
+        fetchCurrentSongFromConfig().then(function (res) {
+          if (!views.player.classList.contains("active")) return;
+          if (res.ok) {
+            if (res.cancion !== null) {
+              playerManualSong = res.cancion;
+              savePlayerSong(res.cancion);
+              updatePlayerSongUI(res.cancion);
+              if (cartonNum === null) {
+                $("player-title").textContent = "Canción #" + res.cancion;
+              }
+            } else {
+              // config.json vacío: no mostrar ninguna canción (ni siquiera si venía ?cancion= en la URL)
+              playerManualSong = null;
+              playerSelectedSong = null;
+              updatePlayerSongUI(null);
+              if (cartonNum === null) {
+                $("player-title").textContent = "Esperando al anfitrión";
+              }
+            }
+          } else if (songFromUrl !== null && songFromUrl >= 1) {
+            // Solo si no se puede leer config.json (ej. file://) usar ?cancion= de la URL
+            playerManualSong = songFromUrl;
+            updatePlayerSongUI(songFromUrl);
+          }
+        });
+
+        // Si el jugador solo escaneó ?cancion=M y no tiene cartón guardado
+        if (cartonNum === null) {
+          $("player-title").textContent = "Esperando al anfitrión";
+          frame.style.display = "none";
+          dlBtn.style.display = "none";
+          err.classList.remove("show");
+          return;
+        }
+
+        dlBtn.style.display = "inline-flex";
+
+        if (cartonNum < 1 || cartonNum > state.totalCartones) {
+          $("player-title").textContent = "Cartón no válido";
+          frame.style.display = "none";
+          dlBtn.disabled = true;
+          err.textContent = "El número de cartón solicitado no existe. Pide al organizador un nuevo código QR.";
+          err.classList.add("show");
+          return;
+        }
+
+        // Guardar cartón en el dispositivo del jugador
+        try {
+          localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify({ carton: cartonNum, ts: Date.now() }));
+        } catch (e) {}
+
+        var filename = getCartonFilename(cartonNum);
+        var path = getCartonPath(cartonNum);
+
+        $("player-title").textContent = "Tu Cartón #" + cartonNum;
+        $("btn-download-label").textContent = "Descargar Cartón " + cartonNum;
+        err.classList.remove("show");
+        frame.style.display = "block";
+        dlBtn.disabled = false;
+
+        img.onload = function () {
+          err.classList.remove("show");
+        };
+        img.onerror = function () {
+          err.innerHTML = "No se pudo cargar la imagen <strong>Cartones/" + filename + "</strong>. Comprueba que el archivo exista en la carpeta Cartones.";
+          err.classList.add("show");
+        };
+        img.alt = "Cartón " + cartonNum + " de Bingo Musical";
+        img.src = path;
+
+        // Descarga (intenta Blob para forzar descarga en móvil; fallback con enlace <a download>)
+        dlBtn.onclick = function () {
+          downloadCarton(path, filename);
+        };
+
+        // Lightbox para ampliar
+        img.onclick = function () {
+          $("lightbox-img").src = path;
+          $("lightbox").classList.add("open");
+        };
+      }
+
+      function downloadCarton(path, filename) {
+        if (window.location.protocol.indexOf("http") === 0 && typeof fetch === "function") {
+          fetch(path)
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.blob();
+            })
+            .then(function (blob) {
+              var url = URL.createObjectURL(blob);
+              triggerDownloadLink(url, filename);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+              showToast("Descargando " + filename + "...");
+            })
+            .catch(function () {
+              triggerDownloadLink(path, filename);
+              showToast("Abriendo " + filename + "...");
+            });
+        } else {
+          triggerDownloadLink(path, filename);
+          showToast("Descargando " + filename + "...");
+        }
+      }
+
+      function triggerDownloadLink(href, filename) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.download = filename;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      /* ==========================================================
+         PANTALLA INICIO (ADMINISTRADOR)
+      ========================================================== */
+      function hasActiveGame() {
+        return state.queue.length > 0 && state.currentIndex >= 0 && state.currentIndex < state.queue.length;
+      }
+
+      function renderHomeStats() {
+        $("home-total-songs").textContent = String(state.totalSongs);
+        $("home-assigned-cartones").textContent = state.lastCarton + " / " + state.totalCartones;
+
+        var resumeBtn = $("btn-resume-game");
+        if (hasActiveGame()) {
+          resumeBtn.style.display = "inline-flex";
+          $("btn-resume-text").textContent = "Continuar partida (" + (state.currentIndex + 1) + "/" + state.queue.length + ")";
+        } else {
+          resumeBtn.style.display = "none";
+        }
+        $("confirm-new-game").classList.remove("open");
+      }
+
+      function startNewGame() {
+        stopAudio();
+        state.queue = buildShuffledQueue(state.totalSongs);
+        state.currentIndex = 0;
+        saveState();
+        showView("game");
+        renderGameScreen(true);
+      }
+
+      /* ==========================================================
+         CONTROL DE AUDIO
+      ========================================================== */
+      function stopAudio() {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (e) {}
+        updatePlayingUI(false);
+      }
+
+      var activeAudioBlobUrl = null;
+      var autoRepairAttemptedFor = null;
+      var wantAutoPlayAfterRepair = false;
+
+      function revokeActiveBlob() {
+        if (activeAudioBlobUrl) {
+          try { URL.revokeObjectURL(activeAudioBlobUrl); } catch (e) {}
+          activeAudioBlobUrl = null;
+        }
+      }
+
+      // Repara al vuelo archivos .m4a que incluyen erróneamente el AudioSpecificConfig (2 bytes, ej. 11 90)
+      // como primera muestra de audio (lo que hace fallar la decodificación AAC en Chrome).
+      function patchBrokenM4aFirstPacket(buffer) {
+        var bytes = new Uint8Array(buffer);
+        var view = new DataView(buffer);
+
+        function readType(off) {
+          return String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+        }
+        function readU64(off) {
+          var hi = view.getUint32(off, false);
+          var lo = view.getUint32(off + 4, false);
+          return hi * 4294967296 + lo;
+        }
+        function writeU64(off, val) {
+          var hi = Math.floor(val / 4294967296);
+          var lo = val >>> 0;
+          view.setUint32(off, hi, false);
+          view.setUint32(off + 4, lo, false);
+        }
+        function findBox(start, end, name) {
+          var q = start;
+          while (q + 8 <= end) {
+            var sz = view.getUint32(q, false);
+            var hdr = 8;
+            if (sz === 1) {
+              if (q + 16 > end) break;
+              sz = readU64(q + 8);
+              hdr = 16;
+            } else if (sz === 0) {
+              sz = end - q;
+            }
+            if (sz < 8 || q + sz > end) break;
+            if (readType(q + 4) === name) return { off: q, size: sz, hdr: hdr };
+            q += sz;
+          }
+          return null;
+        }
+        function findEsdsAsc(start, end) {
+          for (var i = start; i + 8 < end; i++) {
+            if (bytes[i] === 0x65 && bytes[i + 1] === 0x73 && bytes[i + 2] === 0x64 && bytes[i + 3] === 0x73) {
+              for (var j = i + 8; j + 4 < Math.min(end, i + 64); j++) {
+                if (bytes[j] === 0x05 && bytes[j + 1] === 0x02) {
+                  return [bytes[j + 2], bytes[j + 3]];
+                }
+              }
+            }
+          }
+          return null;
+        }
+
+        var moov = findBox(0, bytes.length, "moov");
+        if (!moov || moov.hdr !== 8) return null;
+        var trak = findBox(moov.off + 8, moov.off + moov.size, "trak");
+        if (!trak || trak.hdr !== 8) return null;
+        var mdia = findBox(trak.off + 8, trak.off + trak.size, "mdia");
+        if (!mdia || mdia.hdr !== 8) return null;
+        var minf = findBox(mdia.off + 8, mdia.off + mdia.size, "minf");
+        if (!minf || minf.hdr !== 8) return null;
+        var stbl = findBox(minf.off + 8, minf.off + minf.size, "stbl");
+        if (!stbl || stbl.hdr !== 8) return null;
+
+        var stsd = findBox(stbl.off + 8, stbl.off + stbl.size, "stsd");
+        var stts = findBox(stbl.off + 8, stbl.off + stbl.size, "stts");
+        var stsz = findBox(stbl.off + 8, stbl.off + stbl.size, "stsz");
+        var stsc = findBox(stbl.off + 8, stbl.off + stbl.size, "stsc");
+        var co64 = findBox(stbl.off + 8, stbl.off + stbl.size, "co64");
+        var stco = findBox(stbl.off + 8, stbl.off + stbl.size, "stco");
+
+        if (!stsd || !stts || !stsz || !stsc || (!co64 && !stco)) return null;
+        if (view.getUint32(stsz.off + 12, false) !== 0) return null; // requiere tamaños variables
+
+        var sampleCount = view.getUint32(stsz.off + 16, false);
+        if (sampleCount < 2) return null;
+        var firstSize = view.getUint32(stsz.off + 20, false);
+        if (firstSize !== 2) return null;
+
+        var chunkOff = co64 ? readU64(co64.off + 16) : view.getUint32(stco.off + 16, false);
+        if (chunkOff + 2 > bytes.length) return null;
+
+        var asc = findEsdsAsc(stsd.off, stsd.off + stsd.size);
+        var isExactAsc = asc && bytes[chunkOff] === asc[0] && bytes[chunkOff + 1] === asc[1];
+        if (!isExactAsc) return null;
+
+        // Verificar y actualizar stts/stsc de forma segura
+        var sttsCount = view.getUint32(stts.off + 16, false);
+        var stscSpc = view.getUint32(stsc.off + 20, false);
+        if (sttsCount < 2 || stscSpc < 2) return null;
+
+        view.setUint32(stts.off + 16, sttsCount - 1, false);
+        view.setUint32(stsc.off + 20, stscSpc - 1, false);
+        if (co64) {
+          writeU64(co64.off + 16, chunkOff + 2);
+        } else {
+          view.setUint32(stco.off + 16, chunkOff + 2, false);
+        }
+        view.setUint32(stsz.off + 16, sampleCount - 1, false);
+
+        [moov, trak, mdia, minf, stbl, stsz].forEach(function (box) {
+          view.setUint32(box.off, box.size - 4, false);
+        });
+
+        var cutStart = stsz.off + 20;
+        var out = new Uint8Array(bytes.length - 4);
+        out.set(bytes.subarray(0, cutStart), 0);
+        out.set(bytes.subarray(cutStart + 4), cutStart);
+        return out;
+      }
+
+      function tryAutoRepairAudio(songNum) {
+        if (autoRepairAttemptedFor === songNum) return Promise.resolve(false);
+        if (window.location.protocol.indexOf("http") !== 0 || typeof fetch !== "function") {
+          return Promise.resolve(false);
+        }
+        autoRepairAttemptedFor = songNum;
+        var path = getSongPath(songNum);
+        return fetch(path)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.arrayBuffer();
+          })
+          .then(function (buf) {
+            var patched = patchBrokenM4aFirstPacket(buf);
+            if (!patched || currentDisplayedSong !== songNum) return false;
+            revokeActiveBlob();
+            var blob = new Blob([patched], { type: "audio/mp4" });
+            activeAudioBlobUrl = URL.createObjectURL(blob);
+            clearAudioError();
+            audio.src = activeAudioBlobUrl;
+            if (wantAutoPlayAfterRepair) {
+              wantAutoPlayAfterRepair = false;
+              var p = audio.play();
+              if (p && typeof p.catch === "function") p.catch(function () {});
+            }
+            return true;
+          })
+          .catch(function () {
+            return false;
+          });
+      }
+
+      function showAudioErrorMessage(code) {
+        updatePlayingUI(false);
+        var fname = getSongFilename(currentDisplayedSong);
+        if (views.player.classList.contains("active")) {
+          var pErr = $("player-audio-error");
+          pErr.innerHTML =
+            code === 3
+              ? "El navegador no pudo decodificar <strong>Canciones/" + fname + "</strong>."
+              : "No se encontró <strong>Canciones/" + fname + "</strong>.";
+          pErr.classList.add("show");
+          return;
+        }
+        if (views.finished.classList.contains("active")) {
+          var fBox = $("finish-audio-box");
+          fBox.classList.remove("alert-info");
+          fBox.classList.add("alert-warn", "show");
+          $("finish-audio-label").textContent =
+            code === 3
+              ? "Error al decodificar Canciones/" + fname
+              : "No se encontró Canciones/" + fname;
+          return;
+        }
+        var alertEl = $("audio-error-alert");
+        if (code === 3) {
+          alertEl.innerHTML =
+            "El navegador no pudo decodificar <strong>Canciones/" + fname + "</strong> (formato AAC/M4A incompatible).";
+        } else {
+          alertEl.innerHTML =
+            "No se encontró <strong>Canciones/" + fname + "</strong>. " +
+            "Si estás probando con la muestra de 5 canciones, puedes cambiar el total a <strong>5</strong> en Ajustes o pulsar <strong>Siguiente canción</strong>.";
+        }
+        alertEl.classList.add("show");
+      }
+
+      function loadSongIntoAudio(songNum) {
+        stopAudio();
+        revokeActiveBlob();
+        autoRepairAttemptedFor = null;
+        wantAutoPlayAfterRepair = false;
+        currentDisplayedSong = songNum;
+        var alertEl = $("audio-error-alert");
+        alertEl.classList.remove("show");
+        $("audio-seek").value = 0;
+        $("audio-current-time").textContent = "0:00";
+        $("audio-duration").textContent = "0:00";
+        $("audio-filename").textContent = "Canciones/" + getSongFilename(songNum);
+        $("btn-play-toggle").disabled = false;
+
+        var nextSrc = getSongPath(songNum);
+        if (audio.getAttribute("src") === nextSrc) {
+          audio.currentTime = 0;
+          audio.load();
+        } else {
+          audio.src = nextSrc;
+        }
+      }
+
+      function clearAudioError() {
+        $("audio-error-alert").classList.remove("show");
+        $("player-audio-error").classList.remove("show");
+      }
+
+      function clearAudioErrorOnPlayback() {
+        if (currentDisplayedSong === null) return;
+        clearAudioError();
+      }
+
+      function updatePlayingUI(isPlaying) {
+        $("song-stage").classList.toggle("playing", isPlaying);
+        $("play-icon").textContent = isPlaying ? "⏸" : "▶";
+        $("play-label").textContent = isPlaying ? "Pausar" : "Reproducir";
+
+        var pIcon = $("player-play-icon");
+        var pLabel = $("player-play-label");
+        if (pIcon && pLabel) {
+          pIcon.textContent = isPlaying ? "⏸" : "▶";
+          if (isPlaying && currentDisplayedSong !== null) {
+            pLabel.textContent = "Pausar canción #" + currentDisplayedSong;
+          } else {
+            var knownSong = resolvePlayerCurrentSong();
+            pLabel.textContent =
+              knownSong !== null
+                ? "Reproducir canción actual (#" + knownSong + ")"
+                : "Reproducir canción actual";
+          }
+        }
+      }
+
+      audio.addEventListener("play", function () {
+        clearAudioErrorOnPlayback();
+        updatePlayingUI(true);
+      });
+      audio.addEventListener("playing", function () {
+        clearAudioErrorOnPlayback();
+        updatePlayingUI(true);
+      });
+      audio.addEventListener("canplay", clearAudioErrorOnPlayback);
+      audio.addEventListener("pause", function () { updatePlayingUI(false); });
+      audio.addEventListener("ended", function () {
+        updatePlayingUI(false);
+        $("audio-seek").value = $("audio-seek").max || 100;
+        $("player-audio-seek").value = $("player-audio-seek").max || 100;
+      });
+      audio.addEventListener("loadedmetadata", function () {
+        clearAudioError();
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          var durText = formatTime(audio.duration);
+          $("audio-duration").textContent = durText;
+          $("audio-seek").max = audio.duration;
+          $("player-audio-duration").textContent = durText;
+          $("player-audio-seek").max = audio.duration;
+        }
+      });
+      audio.addEventListener("timeupdate", function () {
+        if (isFinite(audio.currentTime)) {
+          var curText = formatTime(audio.currentTime);
+          $("audio-current-time").textContent = curText;
+          $("player-audio-time").textContent = curText;
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            $("audio-seek").value = audio.currentTime;
+            $("player-audio-seek").value = audio.currentTime;
+          }
+        }
+      });
+      audio.addEventListener("error", function () {
+        if (currentDisplayedSong === null) return;
+        // Ignorar errores vacíos o cargas abortadas al cambiar de canción
+        if (!audio.error || audio.error.code === 1 || !audio.getAttribute("src")) return;
+
+        var code = audio.error.code;
+        var songNum = currentDisplayedSong;
+        if (code === 3 && autoRepairAttemptedFor !== songNum) {
+          tryAutoRepairAudio(songNum).then(function (repaired) {
+            if (!repaired && currentDisplayedSong === songNum) {
+              showAudioErrorMessage(3);
+            }
+          });
+          return;
+        }
+        showAudioErrorMessage(code);
+      });
+
+      $("audio-seek").addEventListener("input", function () {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = parseFloat(this.value);
+        }
+      });
+
+      $("btn-play-toggle").addEventListener("click", function () {
+        if (currentDisplayedSong === null) return;
+        if (!audio.paused) {
+          wantAutoPlayAfterRepair = false;
+          audio.pause();
+        } else {
+          wantAutoPlayAfterRepair = true;
+          // Si el archivo no estaba disponible al cargar (ej. se acaba de añadir), reintentar la carga
+          if (audio.error && audio.getAttribute("src")) {
+            clearAudioError();
+            if (audio.error.code === 3) {
+              tryAutoRepairAudio(currentDisplayedSong).then(function (repaired) {
+                if (!repaired) audio.load();
+              });
+              return;
+            }
+            audio.load();
+          }
+          var p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function (err) {
+              var alertEl = $("audio-error-alert");
+              if (audio.error) return; // el listener de error gestiona reparación / mensaje
+              if (err && err.name === "AbortError") return; // interrumpido por carga/reparación
+              alertEl.textContent = "No se pudo reproducir el audio automáticamente (" + (err && err.name ? err.name : "error") + "). Pulsa de nuevo en Reproducir.";
+              alertEl.classList.add("show");
+            });
+          }
+        }
+      });
+
+      $("btn-replay").addEventListener("click", function () {
+        if (currentDisplayedSong === null) return;
+        audio.currentTime = 0;
+        var p = audio.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      });
+
+      /* ==========================================================
+         PANTALLA DE JUEGO
+      ========================================================== */
+      function renderGameScreen(animateRoll) {
+        if (!hasActiveGame()) {
+          showView("home");
+          renderHomeStats();
+          return;
+        }
+
+        var total = state.queue.length;
+        var idx = state.currentIndex;
+        var songNum = state.queue[idx];
+        var isLast = idx >= total - 1;
+
+        $("game-progress-text").textContent = "Canción " + (idx + 1) + " de " + total;
+        $("game-progress-fill").style.width = (((idx + 1) / total) * 100).toFixed(1) + "%";
+        $("history-toggle-label").textContent = "Historial de canciones (" + (idx + 1) + "/" + total + ")";
+        $("next-song-label").textContent = isLast ? "Finalizar partida" : "Siguiente canción";
+        $("song-badge").textContent = "Canción seleccionada";
+
+        renderHistoryGrid();
+        // Actualizar config.json con la canción actual seleccionada por el anfitrión
+        syncConfigSong(songNum);
+
+        if (animateRoll) {
+          runSongRollAnimation(songNum, total);
+        } else {
+          $("song-number").classList.remove("rolling");
+          $("song-number").textContent = String(songNum);
+          loadSongIntoAudio(songNum);
+        }
+      }
+
+      function runSongRollAnimation(targetSong, total) {
+        isRolling = true;
+        var numEl = $("song-number");
+        var nextBtn = $("btn-next-song");
+        var playBtn = $("btn-play-toggle");
+        nextBtn.disabled = true;
+        playBtn.disabled = true;
+        numEl.classList.add("rolling");
+
+        var ticks = 0;
+        var maxTicks = 7;
+        var interval = setInterval(function () {
+          ticks++;
+          var fake = Math.floor(Math.random() * total) + 1;
+          numEl.textContent = String(fake);
+          if (ticks >= maxTicks) {
+            clearInterval(interval);
+            numEl.classList.remove("rolling");
+            numEl.textContent = String(targetSong);
+            nextBtn.disabled = false;
+            isRolling = false;
+            loadSongIntoAudio(targetSong);
+          }
+        }, 55);
+      }
+
+      function renderHistoryGrid() {
+        var grid = $("history-grid");
+        grid.innerHTML = "";
+        var total = state.queue.length;
+        var playedSet = {};
+        for (var i = 0; i <= state.currentIndex; i++) {
+          playedSet[state.queue[i]] = i;
+        }
+        var currentSong = state.queue[state.currentIndex];
+
+        for (var n = 1; n <= total; n++) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = String(n);
+
+          if (n === currentSong) {
+            btn.classList.add("current");
+            btn.title = "Canción actual";
+          } else if (Object.prototype.hasOwnProperty.call(playedSet, n)) {
+            btn.classList.add("played");
+            btn.title = "Salió en el turno " + (playedSet[n] + 1) + ". Toca para reproducir.";
+          } else {
+            btn.disabled = true;
+            btn.title = "Aún no ha salido";
+          }
+
+          (function (songNumber) {
+            btn.addEventListener("click", function () {
+              if (isRolling) return;
+              $("song-number").textContent = String(songNumber);
+              $("song-badge").textContent =
+                songNumber === currentSong ? "Canción seleccionada" : "Repetición del historial";
+              syncConfigSong(songNumber);
+              loadSongIntoAudio(songNumber);
+              showToast("Cargada Canción " + songNumber);
+            });
+          })(n);
+
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderFinishedView() {
+        stopAudio();
+        syncConfigSong(null);
+        showView("finished");
+        var total = state.queue.length;
+        $("finish-summary").textContent = "Han sonado las " + total + " canciones sin repetir ninguna.";
+        $("finish-audio-box").classList.remove("show");
+
+        var grid = $("finish-grid");
+        grid.innerHTML = "";
+        state.queue.forEach(function (songNum, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip played";
+          btn.textContent = String(songNum);
+          btn.title = "Turno " + (i + 1) + " — Toca para reproducir";
+          btn.addEventListener("click", function () {
+            currentDisplayedSong = songNum;
+            syncConfigSong(songNum);
+            audio.src = getSongPath(songNum);
+            audio.load();
+            var p = audio.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+            var fBox = $("finish-audio-box");
+            fBox.classList.remove("alert-warn");
+            fBox.classList.add("alert-info", "show");
+            $("finish-audio-label").textContent = "Reproduciendo Canción " + songNum + " (turno " + (i + 1) + ")";
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      /* ==========================================================
+         MODAL QR DE CARTONES (asignación secuencial 1..12)
+      ========================================================== */
+      function openQrModal(issueNext) {
+        if (issueNext) {
+          if (state.lastCarton < state.totalCartones) {
+            state.lastCarton += 1;
+            saveState();
+            activeQrCarton = state.lastCarton;
+            showToast("Asignado Cartón " + activeQrCarton);
+          } else {
+            activeQrCarton = state.lastCarton > 0 ? state.lastCarton : 1;
+          }
+        } else if (activeQrCarton === null) {
+          activeQrCarton = state.lastCarton > 0 ? state.lastCarton : 1;
+        }
+
+        renderQrModal();
+        $("modal-qr").classList.add("open");
+      }
+
+      function renderQrModal() {
+        var assigned = state.lastCarton;
+        var total = state.totalCartones;
+        var remaining = Math.max(0, total - assigned);
+        var isFile = window.location.protocol === "file:";
+
+        $("qr-file-warning").classList.toggle("show", isFile && !state.baseUrl);
+        $("input-base-url").value = state.baseUrl || getDefaultBaseUrl();
+        $("confirm-reset-cartones").classList.remove("open");
+
+        if (assigned === 0) {
+          $("qr-carton-title").textContent = "Ningún cartón asignado aún";
+          $("qr-carton-subtitle").textContent = "Pulsa «Generar QR para Cartón 1» para empezar";
+          $("qr-code-container").innerHTML = "<div style='padding:26px 14px;color:#0b0c2a;font-weight:700;max-width:210px;'>Aún no se ha generado ningún QR.</div>";
+          $("qr-url-preview").textContent = "";
+          $("btn-next-qr").disabled = false;
+          $("btn-next-qr").innerHTML = "<span>Generar QR para Cartón 1</span>";
+          $("btn-copy-qr-url").disabled = true;
+        } else {
+          var showNum = clampInt(activeQrCarton, 1, total, assigned);
+          var url = buildCartonUrl(showNum);
+
+          $("qr-carton-title").textContent = "Cartón " + showNum;
+          $("qr-carton-subtitle").textContent =
+            remaining > 0
+              ? "Asignados: " + assigned + " de " + total + " · Quedan " + remaining + " disponibles"
+              : "¡Todos los cartones (" + total + "/" + total + ") han sido asignados!";
+
+          renderQrSvg($("qr-code-container"), url);
+          $("qr-url-preview").textContent = url;
+          $("btn-copy-qr-url").disabled = false;
+
+          if (assigned < total) {
+            $("btn-next-qr").disabled = false;
+            $("btn-next-qr").innerHTML = "<span>Siguiente QR (Cartón " + (assigned + 1) + ")</span>";
+          } else {
+            $("btn-next-qr").disabled = true;
+            $("btn-next-qr").innerHTML = "<span>Todos los cartones asignados (" + total + "/" + total + ")</span>";
+          }
+        }
+
+        // Cuadrícula de estado 1..totalCartones
+        var grid = $("qr-cartones-grid");
+        grid.innerHTML = "";
+        for (var i = 1; i <= total; i++) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.textContent = String(i);
+
+          if (i <= assigned) {
+            chip.classList.add("assigned");
+            if (i === activeQrCarton && assigned > 0) chip.classList.add("selected");
+            chip.title = "Cartón " + i + " asignado — Toca para volver a mostrar su QR";
+            (function (n) {
+              chip.addEventListener("click", function () {
+                activeQrCarton = n;
+                renderQrModal();
+              });
+            })(i);
+          } else {
+            chip.disabled = true;
+            chip.title = "Cartón " + i + " aún disponible";
+          }
+          grid.appendChild(chip);
+        }
+
+        renderHomeStats();
+      }
+
+      function renderQrSvg(container, text) {
+        try {
+          if (typeof qrcode !== "function") {
+            throw new Error("QR library missing");
+          }
+          var qr = qrcode(0, "M");
+          qr.addData(text, "Byte");
+          qr.make();
+          var svgMarkup = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
+          container.innerHTML = svgMarkup;
+          var svgEl = container.querySelector("svg");
+          if (svgEl) {
+            svgEl.setAttribute("role", "img");
+            svgEl.setAttribute("aria-label", "Código QR: " + text);
+          }
+        } catch (e) {
+          container.innerHTML = "<div style='padding:18px;color:#b00020;font-size:0.85rem;font-weight:700;'>Error al generar el QR.</div>";
+        }
+      }
+
+      /* ==========================================================
+         EVENTOS PRINCIPALES
+      ========================================================== */
+      $("btn-start-game").addEventListener("click", function () {
+        if (hasActiveGame()) {
+          $("confirm-new-game").classList.add("open");
+        } else {
+          startNewGame();
+        }
+      });
+
+      $("btn-confirm-new-game").addEventListener("click", startNewGame);
+      $("btn-cancel-new-game").addEventListener("click", function () {
+        $("confirm-new-game").classList.remove("open");
+      });
+
+      $("btn-resume-game").addEventListener("click", function () {
+        showView("game");
+        renderGameScreen(false);
+      });
+
+      $("btn-back-home").addEventListener("click", function () {
+        stopAudio();
+        syncConfigSong(null);
+        showView("home");
+        renderHomeStats();
+      });
+
+      $("btn-next-song").addEventListener("click", function () {
+        if (isRolling) return;
+        if (state.currentIndex < state.queue.length - 1) {
+          state.currentIndex += 1;
+          saveState();
+          renderGameScreen(true);
+        } else {
+          // Fin de la partida
+          state.currentIndex = state.queue.length;
+          saveState();
+          renderFinishedView();
+        }
+      });
+
+      $("btn-toggle-history").addEventListener("click", function () {
+        var content = $("history-content");
+        var isOpen = content.classList.toggle("open");
+        this.setAttribute("aria-expanded", String(isOpen));
+        $("history-chevron").textContent = isOpen ? "▲" : "▼";
+      });
+
+      $("btn-restart-from-finish").addEventListener("click", startNewGame);
+      $("btn-home-from-finish").addEventListener("click", function () {
+        stopAudio();
+        showView("home");
+        renderHomeStats();
+      });
+      $("btn-finish-stop").addEventListener("click", function () {
+        stopAudio();
+        $("finish-audio-box").classList.remove("show");
+      });
+
+      // QR events
+      $("btn-open-qr").addEventListener("click", function () { openQrModal(true); });
+      $("btn-game-qr").addEventListener("click", function () { openQrModal(true); });
+      $("pill-open-qr-status").addEventListener("click", function () { openQrModal(false); });
+      $("pill-open-settings").addEventListener("click", function () { $("btn-open-settings").click(); });
+      $("btn-next-qr").addEventListener("click", function () { openQrModal(true); });
+      $("btn-close-qr").addEventListener("click", function () { $("modal-qr").classList.remove("open"); });
+      $("btn-done-qr").addEventListener("click", function () { $("modal-qr").classList.remove("open"); });
+
+      $("btn-copy-qr-url").addEventListener("click", function () {
+        var text = $("qr-url-preview").textContent;
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Enlace copiado");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Enlace copiado");
+        } catch (e) {
+          showToast("Copia el enlace manualmente");
+        }
+        document.body.removeChild(ta);
+      }
+
+      $("btn-save-base-url").addEventListener("click", function () {
+        var val = $("input-base-url").value.trim();
+        state.baseUrl = val;
+        saveState();
+        renderQrModal();
+        showToast("URL base actualizada");
+      });
+
+      $("btn-reset-cartones-ask").addEventListener("click", function () {
+        $("confirm-reset-cartones").classList.add("open");
+      });
+      $("btn-reset-cartones-cancel").addEventListener("click", function () {
+        $("confirm-reset-cartones").classList.remove("open");
+      });
+      $("btn-reset-cartones-confirm").addEventListener("click", function () {
+        state.lastCarton = 0;
+        activeQrCarton = null;
+        saveState();
+        renderQrModal();
+        showToast("Contador de cartones reiniciado");
+      });
+
+      // Settings events
+      $("btn-open-settings").addEventListener("click", function () {
+        $("input-total-songs").value = String(state.totalSongs);
+        $("input-total-cartones").value = String(state.totalCartones);
+        $("confirm-reset-all").classList.remove("open");
+        $("modal-settings").classList.add("open");
+      });
+      $("btn-close-settings").addEventListener("click", function () {
+        $("modal-settings").classList.remove("open");
+      });
+      $("preset-songs-5").addEventListener("click", function () {
+        $("input-total-songs").value = "5";
+      });
+      $("preset-songs-20").addEventListener("click", function () {
+        $("input-total-songs").value = "20";
+      });
+
+      $("btn-save-settings").addEventListener("click", function () {
+        var newSongs = clampInt($("input-total-songs").value, 1, 99, 20);
+        var newCartones = clampInt($("input-total-cartones").value, 1, 99, 12);
+        var songsChanged = newSongs !== state.totalSongs;
+
+        state.totalSongs = newSongs;
+        state.totalCartones = newCartones;
+        if (state.lastCarton > newCartones) state.lastCarton = newCartones;
+        if (songsChanged) {
+          state.queue = [];
+          state.currentIndex = -1;
+        }
+        saveState();
+        renderHomeStats();
+        $("modal-settings").classList.remove("open");
+        showToast("Ajustes guardados");
+      });
+
+      $("btn-settings-reset-game").addEventListener("click", function () {
+        stopAudio();
+        state.queue = [];
+        state.currentIndex = -1;
+        saveState();
+        syncConfigSong(null);
+        renderHomeStats();
+        $("modal-settings").classList.remove("open");
+        showToast("Partida reiniciada");
+      });
+
+      $("btn-settings-reset-all-ask").addEventListener("click", function () {
+        $("confirm-reset-all").classList.add("open");
+      });
+      $("btn-settings-reset-all-cancel").addEventListener("click", function () {
+        $("confirm-reset-all").classList.remove("open");
+      });
+      $("btn-settings-reset-all-confirm").addEventListener("click", function () {
+        stopAudio();
+        state = Object.assign({}, DEFAULT_STATE);
+        activeQrCarton = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncConfigSong(null);
+        renderHomeStats();
+        $("modal-settings").classList.remove("open");
+        showToast("Datos borrados");
+      });
+
+      // Eventos de audio en vista jugador
+      $("player-audio-seek").addEventListener("input", function () {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = parseFloat(this.value);
+        }
+      });
+
+      $("btn-player-play-current").addEventListener("click", function () {
+        var btn = this;
+        var alertEl = $("player-audio-error");
+        alertEl.classList.remove("show");
+        btn.disabled = true;
+
+        var previousSong = currentDisplayedSong;
+
+        // Consultar SIEMPRE config.json antes de reproducir para obtener la última canción del anfitrión
+        fetchCurrentSongFromConfig().then(function (res) {
+          btn.disabled = false;
+          if (res.ok) {
+            if (res.cancion === null) {
+              currentDisplayedSong = null;
+              playerManualSong = null;
+              playerSelectedSong = null;
+              stopAudio();
+              revokeActiveBlob();
+              audio.removeAttribute("src");
+              audio.load();
+              updatePlayerSongUI(null);
+              alertEl.textContent = "El anfitrión todavía no ha iniciado el juego ni seleccionado ninguna canción.";
+              alertEl.classList.add("show");
+              showToast("Sin canción activa todavía");
+              return;
+            }
+            var changedSong = previousSong !== null && previousSong !== res.cancion;
+            playerManualSong = res.cancion;
+            playPlayerSong(res.cancion);
+            if (changedSong) {
+              showToast("Nueva canción del anfitrión: #" + res.cancion);
+            }
+            return;
+          }
+
+          // No se pudo leer config.json (ej. archivo local file:// o servidor caído):
+          // nunca reproducir una canción antigua guardada en localStorage
+          currentDisplayedSong = null;
+          playerManualSong = null;
+          playerSelectedSong = null;
+          stopAudio();
+          revokeActiveBlob();
+          audio.removeAttribute("src");
+          audio.load();
+          updatePlayerSongUI(null);
+          alertEl.textContent = "No se pudo consultar config.json. Asegúrate de abrir la aplicación desde el servidor web (http://...) para sincronizar con el anfitrión.";
+          alertEl.classList.add("show");
+        });
+      });
+
+      $("btn-player-change-song").addEventListener("click", openPlayerSongPicker);
+      $("btn-close-player-song").addEventListener("click", function () {
+        $("modal-player-song").classList.remove("open");
+      });
+      $("btn-cancel-player-song").addEventListener("click", function () {
+        $("modal-player-song").classList.remove("open");
+      });
+
+      // Eventos modal compartir canción actual (QR) desde Admin
+      $("btn-game-share-song").addEventListener("click", function () {
+        var songNum = currentDisplayedSong !== null
+          ? currentDisplayedSong
+          : (hasActiveGame() ? state.queue[state.currentIndex] : null);
+        if (songNum === null) return;
+        var url = buildSongUrl(songNum);
+        $("song-qr-num").textContent = "Canción " + songNum;
+        renderQrSvg($("song-qr-container"), url);
+        $("song-qr-url").textContent = url;
+        $("modal-song-qr").classList.add("open");
+      });
+      $("btn-close-song-qr").addEventListener("click", function () {
+        $("modal-song-qr").classList.remove("open");
+      });
+      $("btn-done-song-qr").addEventListener("click", function () {
+        $("modal-song-qr").classList.remove("open");
+      });
+      $("btn-copy-song-qr-url").addEventListener("click", function () {
+        var text = $("song-qr-url").textContent;
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Enlace de la canción copiado");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      // Cerrar modales al tocar fuera
+      [$("modal-qr"), $("modal-settings"), $("modal-song-qr"), $("modal-player-song")].forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      // Lightbox
+      $("btn-close-lightbox").addEventListener("click", function () {
+        $("lightbox").classList.remove("open");
+      });
+      $("lightbox").addEventListener("click", function (e) {
+        if (e.target === $("lightbox")) $("lightbox").classList.remove("open");
+      });
+
+      /* ==========================================================
+         INICIALIZACIÓN
+      ========================================================== */
+      var reqParams = getRequestedParamsFromUrl();
+      if (reqParams.carton !== null || reqParams.cancion !== null) {
+        var targetCarton = reqParams.carton !== null ? reqParams.carton : loadSavedPlayerCarton();
+        renderPlayerView(targetCarton, reqParams.cancion);
+      } else {
+        // Al abrir la pantalla inicial, NO reescribir config.json con una partida antigua guardada
+        renderHomeStats();
+        showView("home");
+      }
+    })();
+  </script>
+</body>
+</html>
