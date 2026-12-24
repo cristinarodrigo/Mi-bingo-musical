@@ -804,7 +804,133 @@
       display: block;
       width: 100%;
       height: auto;
-      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Barra de herramientas del cartón del jugador */
+    .carton-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .carton-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(56, 242, 156, 0.12);
+      border: 1px solid rgba(56, 242, 156, 0.4);
+    }
+
+    .carton-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Rejilla táctil exacta sobre las 12 casillas (3x4) del JPEG 864x1152 */
+    .carton-grid-overlay {
+      position: absolute;
+      left: 7.87%;
+      top: 38.02%;
+      width: 83.68%;
+      height: 57.38%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      z-index: 2;
+    }
+
+    .carton-cell {
+      position: relative;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .carton-cell:active {
+      background: rgba(0, 243, 255, 0.18);
+    }
+
+    .carton-cell.marked {
+      background: rgba(255, 42, 157, 0.30);
+      box-shadow: inset 0 0 0 3px rgba(255, 214, 10, 0.92), inset 0 0 18px rgba(255, 42, 157, 0.55);
+      animation: markPop 0.22s ease-out;
+    }
+
+    .carton-cell .mark-stamp {
+      opacity: 0;
+      transform: scale(0.55) rotate(-8deg);
+      transition: opacity 0.16s ease, transform 0.18s ease;
+      pointer-events: none;
+      width: 68%;
+      max-width: 62px;
+      height: auto;
+      filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.9)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+    }
+
+    .carton-cell.marked .mark-stamp {
+      opacity: 0.96;
+      transform: scale(1) rotate(-6deg);
+    }
+
+    @keyframes markPop {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* Mini mapa 3x4 en el modal de confirmación */
+    .mini-carton-map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      width: 156px;
+      margin: 12px auto 14px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(5, 6, 26, 0.85);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+    }
+
+    .mini-cell {
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .mini-cell.already-marked {
+      background: rgba(255, 42, 157, 0.32);
+      border-color: rgba(255, 42, 157, 0.7);
+    }
+
+    .mini-cell.target {
+      background: var(--cyan);
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.8);
+    }
+
+    .mini-cell.target.unmark {
+      background: var(--danger);
+      border-color: #ffd0da;
+      box-shadow: 0 0 12px rgba(255, 92, 124, 0.8);
     }
 
     .carton-hint {
@@ -1325,8 +1451,17 @@
           <h2 class="player-title" id="player-title">Tu Cartón #1</h2>
         </div>
 
+        <div class="carton-toolbar" id="player-carton-toolbar">
+          <span class="carton-count-pill" id="player-marked-count">✓ Marcadas: 0 / 12</span>
+          <div class="carton-toolbar-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-player-zoom" style="min-height:34px;padding:4px 10px;font-size:0.78rem;">🔍 Ampliar</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-player-clear-marks" style="min-height:34px;padding:4px 10px;font-size:0.78rem;">↺ Limpiar</button>
+          </div>
+        </div>
+
         <div class="carton-frame" id="player-carton-frame">
           <img id="player-carton-img" src="" alt="Cartón de bingo musical" />
+          <div class="carton-grid-overlay" id="player-carton-grid" aria-label="Casillas del cartón para marcar canciones"></div>
         </div>
 
         <div class="alert alert-error" id="player-error-alert" role="alert"></div>
@@ -1358,7 +1493,7 @@
         </div>
 
         <p class="carton-hint">
-          Toca la imagen para ampliarla. Si en tu móvil no se descarga al pulsar el botón, mantén pulsada la imagen y elige <strong>«Descargar imagen»</strong> o <strong>«Guardar imagen»</strong>.
+          Toca cualquier canción del cartón para <strong>marcarla o desmarcarla</strong> (te pedirá confirmación). Si en tu móvil no se descarga con el botón, pulsa <strong>Ampliar</strong>, mantén pulsada la imagen y elige <strong>«Guardar imagen»</strong>.
         </p>
       </section>
 
@@ -1542,6 +1677,45 @@
       <div class="chips-grid" id="player-song-grid" style="margin-bottom:14px;"></div>
 
       <button type="button" class="btn btn-ghost" id="btn-cancel-player-song">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL: CONFIRMAR MARCAR / DESMARCAR CASILLA
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-confirm-mark" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-mark-title">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head" style="justify-content:center;position:relative;">
+        <h3 class="modal-title" id="modal-confirm-mark-title">¿Marcar esta canción?</h3>
+        <button type="button" class="icon-close" id="btn-close-confirm-mark" aria-label="Cerrar" style="position:absolute;right:0;top:-2px;">✕</button>
+      </div>
+
+      <p id="confirm-mark-desc" style="font-size:0.9rem;color:var(--muted);margin:0;">
+        Fila 1, columna 1
+      </p>
+
+      <div class="mini-carton-map" id="confirm-mark-map" aria-hidden="true"></div>
+
+      <div class="btn-stack" style="gap:10px;">
+        <button type="button" class="btn btn-primary" id="btn-confirm-mark-yes">Sí, marcar</button>
+        <button type="button" class="btn btn-ghost" id="btn-confirm-mark-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL: CONFIRMAR LIMPIAR TODAS LAS MARCAS
+  ====================================== -->
+  <div class="modal-backdrop" id="modal-confirm-clear-marks" role="dialog" aria-modal="true" aria-labelledby="modal-clear-marks-title">
+    <div class="modal-card" style="text-align:center;">
+      <h3 class="modal-title" id="modal-clear-marks-title" style="margin-bottom:10px;">¿Desmarcar todas las canciones?</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin:0 0 18px;">
+        Se quitarán todas las marcas de tu cartón actual para empezar una nueva partida.
+      </p>
+      <div class="btn-stack" style="gap:10px;">
+        <button type="button" class="btn btn-danger" id="btn-clear-marks-yes">Sí, desmarcar todas</button>
+        <button type="button" class="btn btn-ghost" id="btn-clear-marks-cancel">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -1990,11 +2164,125 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
       }
 
+      var activePlayerCartonNum = null;
+      var activePlayerMarks = [];
+      var pendingMarkCellIndex = null;
+
+      function getCartonMarksKey(cartonNum) {
+        return "bingo_musical_marks_v1_c" + cartonNum;
+      }
+
+      function loadCartonMarks(cartonNum) {
+        try {
+          var raw = localStorage.getItem(getCartonMarksKey(cartonNum));
+          if (!raw) return [];
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return [];
+          return arr.filter(function (i) { return Number.isInteger(i) && i >= 0 && i < 12; });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCartonMarks(cartonNum, marks) {
+        try {
+          localStorage.setItem(getCartonMarksKey(cartonNum), JSON.stringify(marks));
+        } catch (e) {}
+      }
+
+      function renderCartonGrid(cartonNum) {
+        var grid = $("player-carton-grid");
+        var countPill = $("player-marked-count");
+        var clearBtn = $("btn-player-clear-marks");
+        if (!grid) return;
+
+        activePlayerCartonNum = cartonNum;
+        activePlayerMarks = loadCartonMarks(cartonNum);
+        grid.innerHTML = "";
+
+        var stampSvg =
+          '<svg class="mark-stamp" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+            '<circle cx="32" cy="32" r="26" fill="rgba(10,12,42,0.55)" stroke="#ffd60a" stroke-width="5"/>' +
+            '<path d="M19 33l9 9 17-19" stroke="#38f29c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+
+        for (var i = 0; i < 12; i++) {
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "carton-cell";
+          cell.setAttribute("data-cell", String(i));
+          var row = Math.floor(i / 3) + 1;
+          var col = (i % 3) + 1;
+          var isMarked = activePlayerMarks.indexOf(i) !== -1;
+          if (isMarked) cell.classList.add("marked");
+          cell.setAttribute("aria-pressed", String(isMarked));
+          cell.setAttribute(
+            "aria-label",
+            "Fila " + row + ", columna " + col + (isMarked ? " (marcada)" : " (sin marcar)")
+          );
+          cell.innerHTML = stampSvg;
+
+          (function (idx) {
+            cell.addEventListener("click", function () {
+              openConfirmMarkModal(idx);
+            });
+          })(i);
+
+          grid.appendChild(cell);
+        }
+
+        if (countPill) {
+          countPill.textContent = "✓ Marcadas: " + activePlayerMarks.length + " / 12";
+        }
+        if (clearBtn) {
+          clearBtn.disabled = activePlayerMarks.length === 0;
+        }
+      }
+
+      function openConfirmMarkModal(cellIndex) {
+        if (activePlayerCartonNum === null) return;
+        pendingMarkCellIndex = cellIndex;
+        var isMarked = activePlayerMarks.indexOf(cellIndex) !== -1;
+        var row = Math.floor(cellIndex / 3) + 1;
+        var col = (cellIndex % 3) + 1;
+
+        $("modal-confirm-mark-title").textContent = isMarked
+          ? "¿Desmarcar esta canción?"
+          : "¿Marcar esta canción?";
+        $("confirm-mark-desc").textContent = "Fila " + row + ", columna " + col + " de tu Cartón #" + activePlayerCartonNum;
+
+        var yesBtn = $("btn-confirm-mark-yes");
+        if (isMarked) {
+          yesBtn.className = "btn btn-danger";
+          yesBtn.textContent = "✕ Sí, desmarcar";
+        } else {
+          yesBtn.className = "btn btn-primary";
+          yesBtn.textContent = "✓ Sí, marcar";
+        }
+
+        var map = $("confirm-mark-map");
+        map.innerHTML = "";
+        for (var i = 0; i < 12; i++) {
+          var mc = document.createElement("div");
+          mc.className = "mini-cell";
+          if (i === cellIndex) {
+            mc.classList.add("target");
+            if (isMarked) mc.classList.add("unmark");
+          } else if (activePlayerMarks.indexOf(i) !== -1) {
+            mc.classList.add("already-marked");
+          }
+          map.appendChild(mc);
+        }
+
+        $("modal-confirm-mark").classList.add("open");
+      }
+
       function renderPlayerView(cartonNum, songFromUrl) {
         showView("player");
         var img = $("player-carton-img");
         var err = $("player-error-alert");
         var frame = $("player-carton-frame");
+        var toolbar = $("player-carton-toolbar");
         var dlBtn = $("btn-download-carton");
 
         // Siempre empezar sin ninguna canción visible hasta consultar config.json
@@ -2036,6 +2324,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (cartonNum === null) {
           $("player-title").textContent = "Esperando al anfitrión";
           frame.style.display = "none";
+          toolbar.style.display = "none";
           dlBtn.style.display = "none";
           err.classList.remove("show");
           return;
@@ -2046,6 +2335,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (cartonNum < 1 || cartonNum > state.totalCartones) {
           $("player-title").textContent = "Cartón no válido";
           frame.style.display = "none";
+          toolbar.style.display = "none";
           dlBtn.disabled = true;
           err.textContent = "El número de cartón solicitado no existe. Pide al organizador un nuevo código QR.";
           err.classList.add("show");
@@ -2064,7 +2354,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("btn-download-label").textContent = "Descargar Cartón " + cartonNum;
         err.classList.remove("show");
         frame.style.display = "block";
+        toolbar.style.display = "flex";
         dlBtn.disabled = false;
+
+        renderCartonGrid(cartonNum);
 
         img.onload = function () {
           err.classList.remove("show");
@@ -2081,8 +2374,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           downloadCarton(path, filename);
         };
 
-        // Lightbox para ampliar
-        img.onclick = function () {
+        // Botón Ampliar (se separa de los toques en casillas para evitar zoom accidental)
+        $("btn-player-zoom").onclick = function () {
           $("lightbox-img").src = path;
           $("lightbox").classList.add("open");
         };
@@ -3007,7 +3300,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           audio.removeAttribute("src");
           audio.load();
           updatePlayerSongUI(null);
-          alertEl.textContent = "No se pudo consultar config.json. Asegúrate de abrir la aplicación desde el servidor web (http://...) para sincronizar con el anfitrión.";
+          alertEl.textContent = getFirebaseBaseUrl()
+            ? "No se pudo consultar la canción actual del anfitrión. Comprueba tu conexión a internet."
+            : "No se pudo consultar config.json. Asegúrate de abrir la aplicación desde el servidor web (http://...) para sincronizar con el anfitrión.";
           alertEl.classList.add("show");
         });
       });
@@ -3052,8 +3347,65 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       });
 
+      // Eventos de marcar / desmarcar casillas del cartón con confirmación
+      $("btn-confirm-mark-yes").addEventListener("click", function () {
+        if (activePlayerCartonNum === null || pendingMarkCellIndex === null) {
+          $("modal-confirm-mark").classList.remove("open");
+          return;
+        }
+        var idx = activePlayerMarks.indexOf(pendingMarkCellIndex);
+        var wasMarked = idx !== -1;
+        if (wasMarked) {
+          activePlayerMarks.splice(idx, 1);
+          showToast("Canción desmarcada");
+        } else {
+          activePlayerMarks.push(pendingMarkCellIndex);
+          if (activePlayerMarks.length === 12) {
+            showToast("🎉 ¡BINGO! Has marcado las 12 canciones");
+          } else {
+            showToast("Canción marcada (" + activePlayerMarks.length + "/12)");
+          }
+        }
+        saveCartonMarks(activePlayerCartonNum, activePlayerMarks);
+        renderCartonGrid(activePlayerCartonNum);
+        pendingMarkCellIndex = null;
+        $("modal-confirm-mark").classList.remove("open");
+      });
+      $("btn-confirm-mark-cancel").addEventListener("click", function () {
+        pendingMarkCellIndex = null;
+        $("modal-confirm-mark").classList.remove("open");
+      });
+      $("btn-close-confirm-mark").addEventListener("click", function () {
+        pendingMarkCellIndex = null;
+        $("modal-confirm-mark").classList.remove("open");
+      });
+
+      $("btn-player-clear-marks").addEventListener("click", function () {
+        if (activePlayerCartonNum === null || activePlayerMarks.length === 0) return;
+        $("modal-confirm-clear-marks").classList.add("open");
+      });
+      $("btn-clear-marks-yes").addEventListener("click", function () {
+        if (activePlayerCartonNum !== null) {
+          activePlayerMarks = [];
+          saveCartonMarks(activePlayerCartonNum, []);
+          renderCartonGrid(activePlayerCartonNum);
+          showToast("Todas las marcas borradas");
+        }
+        $("modal-confirm-clear-marks").classList.remove("open");
+      });
+      $("btn-clear-marks-cancel").addEventListener("click", function () {
+        $("modal-confirm-clear-marks").classList.remove("open");
+      });
+
       // Cerrar modales al tocar fuera
-      [$("modal-qr"), $("modal-settings"), $("modal-song-qr"), $("modal-player-song")].forEach(function (backdrop) {
+      [
+        $("modal-qr"),
+        $("modal-settings"),
+        $("modal-song-qr"),
+        $("modal-player-song"),
+        $("modal-confirm-mark"),
+        $("modal-confirm-clear-marks")
+      ].forEach(function (backdrop) {
         backdrop.addEventListener("click", function (e) {
           if (e.target === backdrop) backdrop.classList.remove("open");
         });
